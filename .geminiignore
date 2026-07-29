@@ -1,0 +1,21 @@
+# Credenciales y variables de entorno sensibles
+.env
+.env.*
+*.pem
+*.key
+
+# Dependencias y paquetes externos (muy pesado)
+vendor/
+node_modules/
+
+# Archivos de log, caché y almacenamiento temporal
+storage/logs/
+storage/framework/
+bootstrap/cache/
+.phpunit.cache/
+
+# Archivos del sistema y del editor
+.git/
+.vscode/
+.idea/
+.DS_Store

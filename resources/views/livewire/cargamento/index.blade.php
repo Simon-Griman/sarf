@@ -34,6 +34,12 @@
                 </th>
                 @endif
 
+                @if($columns['fecha_operacion'])
+                <th class="text-left pr-2">
+                    <x-text-input type="date" wire:model.live.debounce.300ms="filters.fecha_operacion_inicio" class="mt-2"></x-text-input>
+                </th>
+                @endif
+
                 @if($columns['documentos'])<th></th>@endif
                 @if($columns['parcelas'])<th></th>@endif
 
@@ -87,6 +93,12 @@
                 </th>
                 @endif
 
+                @if($columns['fecha_operacion'])
+                <th class="text-left pr-2">
+                    <x-text-input type="date" wire:model.live.debounce.300ms="filters.fecha_operacion_fin" class="mt-2"></x-text-input>
+                </th>
+                @endif
+
                 @if($columns['documentos'])<th></th>@endif
                 @if($columns['parcelas'])<th></th>@endif
 
@@ -122,6 +134,10 @@
 
                 @if($columns['fecha'])
                 <th class="px-4 py-3.5 text-sm font-medium text-left">Fecha</th>
+                @endif
+
+                @if($columns['fecha_operacion'])
+                <th class="px-4 py-3.5 text-sm font-medium text-left">Fecha Operación</th>
                 @endif
 
                 @if($columns['documentos'])
@@ -176,6 +192,12 @@
                 @if($columns['fecha'])
                 <td class="px-4 py-4 text-sm whitespace-nowrap">
                     {{ $cargamento->created_at?->format('d/m/Y') ?? 'Sin fecha' }}
+                </td>
+                @endif
+
+                @if($columns['fecha_operacion'])
+                <td class="px-4 py-4 text-sm whitespace-nowrap">
+                    {{ $cargamento->fecha_operacion ? \Carbon\Carbon::parse($cargamento->fecha_operacion)->format('d/m/Y') : 'Sin fecha' }}
                 </td>
                 @endif
 

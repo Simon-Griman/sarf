@@ -25,6 +25,8 @@ class Index extends Component
         'operacion_id' => '',
         'fecha_inicio' => '',
         'fecha_fin' => '',
+        'fecha_operacion_inicio' => '',
+        'fecha_operacion_fin' => '',
         'nominacion' => '',
         'embarque' => '',
         'cantidad' => '',
@@ -43,6 +45,7 @@ class Index extends Component
         'nro_ruta' => true,
         'operacion' => true,
         'fecha' => false,
+        'fecha_operacion' => false,
         'documentos' => true,
         'parcelas' => true,
     ];
@@ -153,7 +156,7 @@ class Index extends Component
 
         foreach ($this->filters as $column => $value)
         {
-            if (!empty($value) && !in_array($column, ['fecha_inicio', 'fecha_fin']))
+            if (!empty($value) && !in_array($column, ['fecha_inicio', 'fecha_fin', 'fecha_operacion_inicio', 'fecha_operacion_fin']))
             {
                 // Determinar si el filtro es por coincidencia exacta o LIKE
                 $isId = str_ends_with($column, '_id');
@@ -189,6 +192,16 @@ class Index extends Component
         // 2. Si solo llenó la fecha de inicio, filtramos ese día exacto
         elseif (!empty($this->filters['fecha_inicio'])) {
             $cargamentos->whereDate('cargamentos.created_at', $this->filters['fecha_inicio']);
+        }
+
+        if (!empty($this->filters['fecha_operacion_inicio']) && !empty($this->filters['fecha_operacion_fin'])) {
+            $cargamentos->whereBetween('cargamentos.fecha_operacion', [
+                $this->filters['fecha_operacion_inicio'] . ' 00:00:00',
+                $this->filters['fecha_operacion_fin'] . ' 23:59:59'
+            ]);
+        } 
+        elseif (!empty($this->filters['fecha_operacion_inicio'])) {
+            $cargamentos->whereDate('cargamentos.fecha_operacion', $this->filters['fecha_operacion_inicio']);
         }
 
         $cargamentos = $cargamentos->latest()->paginate($this->paginate);

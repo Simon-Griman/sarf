@@ -38,7 +38,7 @@
                 <td><b>Volumen Nominal:</b> {{ number_format(($parcela->volumen), 0, ',', '.') }}</td>
             </tr>
             <tr>
-                <td><b>Compañía Inspectora:</b> SAMH</td>
+                <td><b>Compañía Inspectora:</b> {{ $parcela->cargamento->inspector->nombre ?? '' }}</td>
                 <td><b>Cantidad Determinada:</b> {{ $parcela->cantidad_determinada }}</td>
                 <td><b>Tipo de Documento:</b> Definitivo</td>
             </tr>

@@ -72,9 +72,9 @@ class Producto extends Component
 
     public function eliminar(ModelsProducto $producto)
     {
-        if ($producto->resumenes()->count() > 0) {
+        if ($producto->parcelas()->count() > 0) {
             $this->dispatch('notify', 
-                message: 'No se puede eliminar el producto porque tiene resumenes asociados', 
+                message: 'No se puede eliminar el producto porque tiene parcelas asociadas', 
                 icon: 'error',
                 title: '¡Error!'
             );

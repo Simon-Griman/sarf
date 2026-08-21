@@ -72,9 +72,9 @@ class Destino extends Component
 
     public function eliminar(TerminalDestino $destino)
     {
-        if ($destino->resumens()->count() > 0) {
+        if ($destino->rutas()->count() > 0) {
             $this->dispatch('notify', 
-                message: 'No se puede eliminar el terminal porque tiene resumenes asociados', 
+                message: 'No se puede eliminar el terminal porque tiene rutas asociadas', 
                 icon: 'error',
                 title: '¡Error!'
             );

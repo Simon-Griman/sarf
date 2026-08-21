@@ -18,4 +18,9 @@ class Producto extends Model
     {
         return $this->hasMany(Resumen::class);
     }
+
+    public function parcelas(): HasMany
+    {
+        return $this->hasMany(Parcela::class);
+    }
 }

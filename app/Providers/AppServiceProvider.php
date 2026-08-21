@@ -45,7 +45,19 @@ class AppServiceProvider extends ServiceProvider
             View::share('cintilloClaro', '');
         }
 
-        
+        // Compartir variables solo al renderizar las vistas mediante View Composer
+        /*View::composer('*', function ($view) {
+            if (Schema::hasTable('cintillos')) {
+                $cintilloOscuroModel = Cintillo::where('activo', '1')->where('modo', 'oscuro')->first();
+                $cintilloClaroModel  = Cintillo::where('activo', '1')->where('modo', 'claro')->first();
+
+                $view->with('cintilloOscuro', $cintilloOscuroModel->nombre ?? '');
+                $view->with('cintilloClaro', $cintilloClaroModel->nombre ?? '');
+            } else {
+                $view->with('cintilloOscuro', '');
+                $view->with('cintilloClaro', '');
+            }
+        });*/
 
         // Registramos el Listener para el evento Login
         Event::listen(

@@ -30,6 +30,6 @@ class TerminalDestino extends Model
 
     public function rutas(): belongsToMany
     {
-        return $this->belongsToMany(TerminalDestino::class);
+        return $this->belongsToMany(Ruta::class);
     }
 }

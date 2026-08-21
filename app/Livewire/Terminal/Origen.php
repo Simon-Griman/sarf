@@ -72,9 +72,9 @@ class Origen extends Component
 
     public function eliminar(TerminalOrigen $origen)
     {
-        if ($origen->resumenes()->count() > 0) {
+        if ($origen->rutas()->count() > 0) {
             $this->dispatch('notify', 
-                message: 'No se puede eliminar el terminal porque tiene resumenes asociados', 
+                message: 'No se puede eliminar el terminal porque tiene rutas asociadas', 
                 icon: 'error',
                 title: '¡Error!'
             );
@@ -84,7 +84,7 @@ class Origen extends Component
         $origen->delete();
 
         $this->dispatch('notify', 
-            message: 'Terminal eliminado con exito', 
+            message: 'Terminal eliminado con exito rola', 
             icon: 'success',
             title: '¡Hecho!'
         );

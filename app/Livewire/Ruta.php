@@ -5,11 +5,12 @@ namespace App\Livewire;
 use App\Models\TerminalDestino;
 use App\Models\TerminalOrigen;
 use App\Models\Ruta as ModelsRuta;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class Ruta extends Component
 {
-    public $buque, $nro_ruta, $terminal_origen_id, $terminal_destinos_ids = [], $buscarRuta, $ruta, $is_update=false, $ruta_id, $ruta_id_delete;
+    public $buque, $nro_ruta, $terminal_origen_id, $terminal_destinos_ids = [], $buscarRuta, $ruta, $is_update = false, $ruta_id, $ruta_id_delete;
 
     public function rules()
     {
@@ -17,15 +18,15 @@ class Ruta extends Component
             'buque' => 'required|string|max:45',
             'terminal_origen_id' => 'required',
             'terminal_destinos_ids' => 'required|array',
-            // Si es un update, ignoramos el ID actual en la regla unique
             'nro_ruta' => [
                 'required',
                 'integer',
                 'max:9999999',
                 'min:10000',
-                $this->is_update 
-                    ? 'unique:rutas,nro_ruta,' . $this->ruta_id 
-                    : 'unique:rutas,nro_ruta'
+                // Ignora soft deletes en la validación porque si existe un soft delete, el método save() lo restaurará
+                Rule::unique('rutas', 'nro_ruta')
+                    ->whereNull('deleted_at')
+                    ->ignore($this->is_update ? $this->ruta_id : null),
             ],
         ];
     }
@@ -39,19 +40,40 @@ class Ruta extends Component
     {
         $this->validate();
 
-        ModelsRuta::create([
-            'buque' => $this->buque,
-            'nro_ruta' => $this->nro_ruta,
-            'terminal_origen_id' => $this->terminal_origen_id,
-        ])->terminalDestinos()->sync($this->terminal_destinos_ids);
+        // 1. Buscamos si la ruta existe en la BD (incluyendo eliminadas con trashed)
+        $rutaExistente = ModelsRuta::withTrashed()
+            ->where('nro_ruta', $this->nro_ruta)
+            ->first();
 
-        $this->buque = '';
-        $this->nro_ruta = '';
-        $this->terminal_origen_id = '';
-        $this->terminal_destinos_ids = [];
+        if ($rutaExistente) {
+            // Si estaba eliminada, la restauramos y actualizamos sus valores
+            if ($rutaExistente->trashed()) {
+                $rutaExistente->restore();
+            }
+
+            $rutaExistente->update([
+                'buque' => $this->buque,
+                'terminal_origen_id' => $this->terminal_origen_id,
+            ]);
+
+            $rutaExistente->terminalDestinos()->sync($this->terminal_destinos_ids);
+            
+            $mensaje = 'La ruta ha sido restaurada y actualizada correctamente.';
+        } else {
+            // Si es completamente nueva, la creamos
+            ModelsRuta::create([
+                'buque' => $this->buque,
+                'nro_ruta' => $this->nro_ruta,
+                'terminal_origen_id' => $this->terminal_origen_id,
+            ])->terminalDestinos()->sync($this->terminal_destinos_ids);
+
+            $mensaje = 'Ruta creada correctamente.';
+        }
+
+        $this->resetFields();
 
         $this->dispatch('notify', 
-            message: 'Ruta creada correctamente', 
+            message: $mensaje, 
             icon: 'success',
             title: '¡Hecho!'
         );
@@ -72,25 +94,21 @@ class Ruta extends Component
 
         $this->ruta = ModelsRuta::with(['terminalOrigen', 'terminalDestinos'])
             ->where('nro_ruta', $this->buscarRuta)
-            ->first()
-        ;
+            ->first();
     }
 
     public function edit($id)
     {
-        // Cargamos la ruta junto con su relación para evitar consultas extras
         $ruta = ModelsRuta::with('terminalDestinos')->find($id);
 
         if ($ruta) {
             $this->ruta_id = $ruta->id;
             $this->buque = $ruta->buque;
             $this->nro_ruta = $ruta->nro_ruta;
-            $this->terminal_origen_id = $ruta->terminalOrigen?->id; // Usamos null-safe por si acaso
-
-            // Extrae solo los IDs de los destinos asociados y conviértelos en un array nativo
+            $this->terminal_origen_id = $ruta->terminalOrigen?->id;
             $this->terminal_destinos_ids = $ruta->terminalDestinos->pluck('id')->toArray();
 
-            $this->is_update=true;
+            $this->is_update = true;
         }
     }
 
@@ -100,19 +118,17 @@ class Ruta extends Component
 
         $rutaActualizar = ModelsRuta::find($this->ruta_id);
         
-        $rutaActualizar->update([
-            'buque' => $this->buque,
-            'nro_ruta' => $this->nro_ruta,
-            'terminal_origen_id' => $this->terminal_origen_id,
-        ]);
+        if ($rutaActualizar) {
+            $rutaActualizar->update([
+                'buque' => $this->buque,
+                'nro_ruta' => $this->nro_ruta,
+                'terminal_origen_id' => $this->terminal_origen_id,
+            ]);
 
-        // Sincronizamos las terminales de destino
-        $rutaActualizar->terminalDestinos()->sync($this->terminal_destinos_ids);
+            $rutaActualizar->terminalDestinos()->sync($this->terminal_destinos_ids);
+        }
 
-        $this->buque = '';
-        $this->nro_ruta = '';
-        $this->terminal_origen_id = '';
-        $this->terminal_destinos_ids = [];
+        $this->resetFields();
 
         $this->dispatch('notify', 
             message: 'Ruta actualizada correctamente', 
@@ -142,7 +158,6 @@ class Ruta extends Component
         }
 
         $this->ruta_id_delete = $id;
-        // Desparamos un evento del navegador para que Alpine abra el modal
         $this->dispatch('open-modal', name: 'delete-route-modal');
     }
 
@@ -152,12 +167,8 @@ class Ruta extends Component
             $ruta = ModelsRuta::find($this->ruta_id_delete);
             
             if ($ruta) {
-                // Eliminamos las relaciones en la tabla pivote primero
-                //$ruta->terminalDestinos()->detach();
-                // Eliminamos la ruta
                 $ruta->delete();
                 
-                // Si la ruta eliminada era la que se estaba mostrando en la búsqueda, la limpiamos
                 if ($this->ruta && $this->ruta->id == $this->ruta_id_delete) {
                     $this->ruta = null;
                     $this->buscarRuta = '';
@@ -166,7 +177,6 @@ class Ruta extends Component
 
             $this->ruta_id_delete = null;
 
-            // Cerramos el modal desde Livewire
             $this->dispatch('close-modal', name: 'delete-route-modal');
 
             $this->dispatch('notify', 
@@ -175,6 +185,16 @@ class Ruta extends Component
                 title: '¡Eliminado!'
             );
         }
+    }
+
+    public function resetFields()
+    {
+        $this->buque = '';
+        $this->nro_ruta = '';
+        $this->terminal_origen_id = '';
+        $this->terminal_destinos_ids = [];
+        $this->is_update = false;
+        $this->ruta_id = null;
     }
 
     public function render()

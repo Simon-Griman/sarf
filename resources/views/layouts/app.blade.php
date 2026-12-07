@@ -255,7 +255,7 @@
                 </div>
             </header>
 
-            <section class="flex-1 min-h-0 overflow-hidden p-6 custom-scrollbar">
+            <section class="p-6 overflow-auto custom-scrollbar">
                 {{ $slot }}
             </section>
         </main>

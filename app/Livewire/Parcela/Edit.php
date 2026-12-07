@@ -3,10 +3,13 @@
 namespace App\Livewire\Parcela;
 
 use App\Models\Cargamento;
+use App\Models\FormField;
 use App\Models\Parcela;
 use App\Models\Producto;
 use App\Models\TerminalDestino;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class Edit extends Component
@@ -68,11 +71,14 @@ class Edit extends Component
 
     public function rules()
     {
+        $validaciones = FormField::pluck('is_required', 'field_name')->toArray();
+
         return [
-            'producto_id' => ($this->validaciones['producto'] ?? false) ? 'required' : 'nullable',
-            'terminales_destinos_ids' => ($this->validaciones['terminal_destino'] ?? false) ? 'required' : 'nullable',
-            'volumen' => [($this->validaciones['volumen'] ?? false) ? 'required' : 'nullable', 'integer', 'max:999999999', 'min:100'],
-            'cantidad_determinada' => ($this->validaciones['cantidad_determinada'] ?? false) ? 'required' : 'nullable',
+            'producto_id' => [($validaciones['producto'] ?? false) ? 'required' : 'nullable', Rule::exists('productos', 'id')],
+            'terminales_destinos_ids' => [($validaciones['terminal_destino'] ?? false) ? 'required' : 'nullable', 'array'],
+            'terminales_destinos_ids.*' => ['integer', 'distinct', Rule::exists('terminal_destinos', 'id')],
+            'volumen' => [($validaciones['volumen'] ?? false) ? 'required' : 'nullable', 'integer', 'max:999999999', 'min:100'],
+            'cantidad_determinada' => ($validaciones['cantidad_determinada'] ?? false) ? 'required' : 'nullable',
 
             'TOV' => 'required|decimal:2|max:9999999.99|min:1.00',
             'GOV' => 'required|decimal:2|max:9999999.99|min:1.00',
@@ -111,13 +117,23 @@ class Edit extends Component
 
     public function save()
     {
+        $parcela = Parcela::with('cargamento.ruta.terminalDestinos')->findOrFail($this->parcelaId);
+        abort_if(!$parcela->cargamento || !$parcela->cargamento->ruta, 404);
+
         $this->validate();
+
+        $terminalesSeleccionados = array_map('intval', $this->terminales_destinos_ids ?? []);
+        $terminalesPermitidos = $parcela->cargamento->ruta->terminalDestinos->modelKeys();
+
+        if (array_diff($terminalesSeleccionados, $terminalesPermitidos)) {
+            throw ValidationException::withMessages([
+                'terminales_destinos_ids' => 'Selecciona únicamente terminales asociados a la ruta del cargamento.',
+            ]);
+        }
 
         if ($this->producto_id == '') $this->producto_id = null;
         if ($this->volumen == '') $this->volumen = null;
         if ($this->cantidad_determinada == '') $this->cantidad_determinada = null;
-
-        $parcela = Parcela::find($this->parcelaId);
 
         $parcela->update([
             'producto_id' => $this->producto_id,
@@ -155,7 +171,7 @@ class Edit extends Component
             'VEF' => $this->VEF,
         ]);
 
-        $parcela->terminalDestinos()->sync($this->terminales_destinos_ids);
+        $parcela->terminalDestinos()->sync($terminalesSeleccionados);
 
         return redirect()->route('cargamento.index')->with('success', 'Parcela Editada Correctamente');
     }

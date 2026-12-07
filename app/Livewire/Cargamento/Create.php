@@ -33,14 +33,14 @@ class Create extends Component
             'inspector_id' => ($this->validaciones['inspector'] ?? false) ? 'required' : 'nullable',
 
             //archivos
-            'nominacion' => ($this->validaciones['nominacion'] ?? false) ? 'required' : 'nullable',
-            'embarque' => ($this->validaciones['embarque'] ?? false) ? 'required' : 'nullable',
-            'cantidad' => ($this->validaciones['cantidad'] ?? false) ? 'required' : 'nullable',
-            'calidad' => ($this->validaciones['calidad'] ?? false) ? 'required' : 'nullable',
-            'hoja_tiempo' => ($this->validaciones['hoja_tiempo'] ?? false) ? 'required' : 'nullable',
-            'acta' => ($this->validaciones['acta'] ?? false) ? 'required' : 'nullable',
-            'ullage_inicial' => ($this->validaciones['ullage_inicial'] ?? false) ? 'required' : 'nullable',
-            'ullage_final' => ($this->validaciones['ullage_final'] ?? false) ? 'required' : 'nullable',
+            'nominacion' => [($this->validaciones['nominacion'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'embarque' => [($this->validaciones['embarque'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'cantidad' => [($this->validaciones['cantidad'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'calidad' => [($this->validaciones['calidad'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'hoja_tiempo' => [($this->validaciones['hoja_tiempo'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'acta' => [($this->validaciones['acta'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_inicial' => [($this->validaciones['ullage_inicial'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_final' => [($this->validaciones['ullage_final'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:2048'],
         ];
     }
 

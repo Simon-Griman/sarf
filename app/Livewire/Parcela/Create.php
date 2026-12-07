@@ -7,13 +7,16 @@ use App\Models\FormField;
 use App\Models\Producto;
 use App\Models\TerminalDestino;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class Create extends Component
 {
     public $cargamentoId;
 
-    public $producto_id, $volumen, $TOV, $GOV, $GSV, $NSV, $TCV, $sediment_water, $free_water, $agua_sedimento, $azufre, $temp, $API, $VEF, $tipo_operacion, $cantidad_determinada, $validaciones = [];
+    public $producto_id, $volumen, $TOV, $GOV, $GSV, $NSV, $TCV, $sediment_water, $free_water, $agua_sedimento, $azufre, $temp, $API, $VEF, $tipo_operacion, $cantidad_determinada;
 
     public $terminales_destinos_ids = [];
     public $rutas_destinos = [];
@@ -32,16 +35,18 @@ class Create extends Component
 
         $this->rutas_destinos = $terminales_cargamento->pluck('id')->toArray();
 
-        $this->validaciones = FormField::pluck('is_required', 'field_name')->toArray();
     }
 
     public function rules()
     {
+        $validaciones = FormField::pluck('is_required', 'field_name')->toArray();
+
         return [
-            'producto_id' => ($this->validaciones['producto'] ?? false) ? 'required' : 'nullable',
-            'terminales_destinos_ids' => ($this->validaciones['terminal_destino'] ?? false) ? 'required' : 'nullable',
-            'volumen' => [($this->validaciones['volumen'] ?? false) ? 'required' : 'nullable', 'integer', 'max:999999999', 'min:100'],
-            'cantidad_determinada' => ($this->validaciones['cantidad_determinada'] ?? false) ? 'required' : 'nullable',
+            'producto_id' => [($validaciones['producto'] ?? false) ? 'required' : 'nullable', Rule::exists('productos', 'id')],
+            'terminales_destinos_ids' => [($validaciones['terminal_destino'] ?? false) ? 'required' : 'nullable', 'array'],
+            'terminales_destinos_ids.*' => ['integer', 'distinct', Rule::exists('terminal_destinos', 'id')],
+            'volumen' => [($validaciones['volumen'] ?? false) ? 'required' : 'nullable', 'integer', 'max:999999999', 'min:100'],
+            'cantidad_determinada' => ($validaciones['cantidad_determinada'] ?? false) ? 'required' : 'nullable',
 
             'TOV' => 'required|decimal:2|max:9999999.99|min:1.00',
             'GOV' => 'required|decimal:2|max:9999999.99|min:1.00',
@@ -80,13 +85,25 @@ class Create extends Component
 
     public function save()
     {
+        Gate::authorize('parcela.add');
+
+        $cargamento = Cargamento::with('ruta.terminalDestinos')->findOrFail($this->cargamentoId);
+        abort_if(!$cargamento->ruta, 404);
+
         $this->validate();
+
+        $terminalesSeleccionados = array_map('intval', $this->terminales_destinos_ids ?? []);
+        $terminalesPermitidos = $cargamento->ruta->terminalDestinos->modelKeys();
+
+        if (array_diff($terminalesSeleccionados, $terminalesPermitidos)) {
+            throw ValidationException::withMessages([
+                'terminales_destinos_ids' => 'Selecciona únicamente terminales asociados a la ruta del cargamento.',
+            ]);
+        }
 
         if ($this->producto_id == '') $this->producto_id = null;
         if ($this->volumen == '') $this->volumen = null;
         if ($this->cantidad_determinada == '') $this->cantidad_determinada = null;
-
-        $cargamento = Cargamento::find($this->cargamentoId);
 
         $cargamento->parcelas()->create([
             'producto_id' => $this->producto_id,
@@ -122,7 +139,7 @@ class Create extends Component
             'TDV_ajustado' => $this->TDV_ajustado,
 
             'VEF' => $this->VEF,
-        ])->terminalDestinos()->sync($this->terminales_destinos_ids);
+        ])->terminalDestinos()->sync($terminalesSeleccionados);
 
         return redirect()->route('cargamento.index')->with('success', 'Parcela Agregada Correctamente');
     }

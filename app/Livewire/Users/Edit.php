@@ -4,8 +4,10 @@ namespace App\Livewire\Users;
 
 use App\Models\TerminalOrigen;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Spatie\Permission\Models\Role;
 
@@ -24,6 +26,8 @@ class Edit extends Component
             'cedula' => ['required', 'integer', 'min:1000000', 'max:40000000', Rule::unique('users', 'cedula')->ignore($this->user_id)->whereNull('deleted_at')],
             'correo' => ['required', 'email', 'max:45', Rule::unique('users', 'email')->ignore($this->user_id)->whereNull('deleted_at')],
             'terminal_user' => 'required',
+            'selectedRoles' => ['array'],
+            'selectedRoles.*' => ['string', Rule::exists('roles', 'name')],
         ];
     }
 
@@ -46,11 +50,19 @@ class Edit extends Component
 
     public function update()
     {
+        $user = User::findOrFail($this->user_id);
+
+        if ($user->roles->max('peso') >= Auth::user()->roles->max('peso')) return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+
         $this->validate();
 
-        $user = User::find($this->user_id);
+        $pesoMaximo = Auth::user()->roles->max('peso') ?? 0;
 
-        if ($user->roles->max('peso') >= auth()->user()->roles->max('peso')) return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+        if (Role::whereIn('name', $this->selectedRoles)->where('peso', '>', $pesoMaximo)->exists()) {
+            throw ValidationException::withMessages([
+                'selectedRoles' => 'No puedes asignar roles con un peso superior al tuyo.',
+            ]);
+        }
 
         $user->update([
             'name' => $this->nombre,
@@ -68,7 +80,7 @@ class Edit extends Component
     {
         $user = User::find($this->user_id);
 
-        if ($user->roles->max('peso') >= auth()->user()->roles->max('peso')) return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+        if ($user->roles->max('peso') >= Auth::user()->roles->max('peso')) return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
 
         $user->update([
             'password' => Hash::make($user->cedula),

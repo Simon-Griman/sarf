@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 
@@ -10,7 +12,16 @@ class ResetPass extends Component
 {
     public function resetPass($id)
     {
-        $user = User::find($id);
+        Gate::authorize('reset-pass');
+
+        $user = User::findOrFail($id);
+
+        abort_if(is_null($user->reset_password_sent_at), 403);
+
+        $pesoObjetivo = $user->roles->max('peso') ?? 0;
+        $pesoActor = Auth::user()->roles->max('peso') ?? 0;
+
+        abort_if($pesoObjetivo >= $pesoActor, 403);
 
         $user->update([
             'password' => Hash::make($user->cedula),

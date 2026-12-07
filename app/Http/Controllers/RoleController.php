@@ -20,6 +20,12 @@ class RoleController extends Controller implements HasMiddleware
             new Middleware('permission:roles.index', only: ['index']),
 
             new Middleware('permission:roles.edit', only: ['edit']),
+
+            new Middleware('permission:roles.create', only: ['store']),
+
+            new Middleware('permission:roles.edit', only: ['update']),
+
+            new Middleware('permission:roles.destroy', only: ['destroy']),
         ];
     }
 
@@ -64,6 +70,8 @@ class RoleController extends Controller implements HasMiddleware
 
         $peso = auth()->user()->roles->max('peso') ?? 0;
 
+        abort_if($role->peso >= $peso, 403);
+
         $request->validate([
             'name' => 'required|unique:roles,name,' . $role->id,
             'peso' => 'required|integer|max:'.$peso,
@@ -80,6 +88,11 @@ class RoleController extends Controller implements HasMiddleware
     }
 
     public function destroy(Role $role) {
+
+        $peso = auth()->user()->roles->max('peso') ?? 0;
+
+        abort_if($role->peso >= $peso, 403);
+
         $role->delete();
         return redirect()->route('roles.index')->with('success', 'Rol eliminado');
     }

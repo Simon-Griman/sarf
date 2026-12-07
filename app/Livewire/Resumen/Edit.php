@@ -89,7 +89,7 @@ class Edit extends Component
             'buque' => 'required|max:45',
             'nro_embarque' => 'required|integer|max:999999999999|min:10',
             'fecha_operacion' => 'required|date',
-            'nro_viaje' => ['required', 'integer', 'min:10000', 'max:100000000', Rule::unique('resumens', 'nro_viaje')->ignore($this->resumen_id)->whereNull('deleted_at')],
+            'nro_viaje' => ['required', 'integer', 'min:10000', 'max:1000000000', Rule::unique('resumens', 'nro_viaje')->ignore($this->resumen_id)->whereNull('deleted_at')],
             'producto_id' => 'required',
             'volumen' => 'required|integer|max:999999999999|min:100',
             'inspector_id' => 'required',
@@ -122,6 +122,14 @@ class Edit extends Component
             'TDV' => ['nullable', 'required_if:tipo_operacion,descarga,exportacion', 'decimal:2', 'max:999999'],
             'TDV_ajustado' => ['nullable', 'required_if:tipo_operacion,descarga,exportacion', 'decimal:2', 'max:999999'],
             'VEF' => 'required|decimal:4|max:10.0000|min:0.0001',
+            'nominacion' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'embarque' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'cantidad' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'calidad' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'hoja_tiempo' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'acta' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_inicial' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_final' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
         ];
     }
 

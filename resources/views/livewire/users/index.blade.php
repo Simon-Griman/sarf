@@ -118,9 +118,9 @@
 
             @if($columns['rol'])
             <td class="px-4 py-4 text-sm whitespace-nowrap">
-                @foreach($user->getRoleNames() as $rolNombre)
-                    <x-badge name="{{ $rolNombre }}">
-                        {{ $rolNombre }}
+                @foreach($user->roles as $rol)
+                    <x-badge name="{{ $rol->name }}">
+                        {{ $rol->name }}
                     </x-badge>
                 @endforeach
             </td>

@@ -8,6 +8,7 @@ use App\Models\Parcela;
 use App\Models\Producto;
 use App\Models\TerminalDestino;
 use App\Models\TerminalOrigen;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -66,6 +67,8 @@ class Index extends Component
 
     public function borrar()
     {
+        Gate::authorize('cargamento.destroy');
+
         if (!$this->borrarCargamento) {
              $this->dispatch('notify', 
                 message: 'No se ha seleccionado ningún Cargamento para eliminar', 
@@ -109,6 +112,8 @@ class Index extends Component
 
     public function modalBorrarParcela($id)
     {
+        Gate::authorize('parcela.destroy');
+
         $parcela = Parcela::find($id);
 
         if ($parcela) {

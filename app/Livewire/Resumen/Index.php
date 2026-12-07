@@ -7,6 +7,7 @@ use App\Models\Producto;
 use App\Models\Resumen;
 use App\Models\TerminalDestino;
 use App\Models\TerminalOrigen;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -66,6 +67,8 @@ class Index extends Component
 
     public function borrar()
     {
+        Gate::authorize('resumen.destroy');
+
         if (!$this->borrarResumen) {
              $this->dispatch('notify', 
                 message: 'No se ha seleccionado ningún resumen para eliminar', 

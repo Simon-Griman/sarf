@@ -5,6 +5,7 @@ namespace App\Livewire\Users;
 use App\Models\TerminalOrigen;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -47,6 +48,8 @@ class Index extends Component
 
     public function borrar()
     {
+        Gate::authorize('users.destroy');
+
         if (!$this->borrarUser) {
             $this->dispatch('notify', 
                 message: 'No se ha seleccionado ningún usuario para eliminar', 
@@ -111,7 +114,8 @@ class Index extends Component
 
     public function render()
     {
-        $users = User::select('users.*', 'nombre', DB::raw('GROUP_CONCAT(roles.name SEPARATOR ", ") as role_names'))
+        $users = User::with(['roles', 'terminalOrigen'])
+            ->select('users.*', 'nombre', DB::raw('GROUP_CONCAT(roles.name SEPARATOR ", ") as role_names'))
             ->join('terminal_origens', 'terminal_origens.id', '=', 'users.terminal_origen_id')
             ->leftjoin('model_has_roles', function($join) {
                 $join->on('model_has_roles.model_id', '=', 'users.id')

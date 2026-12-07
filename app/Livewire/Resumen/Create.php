@@ -70,14 +70,14 @@ class Create extends Component
             'VEF' => 'required|decimal:4|max:10.0000|min:0.0001',
 
             //archivos
-            'nominacion' => 'required',
-            'embarque' => 'required',
-            'cantidad' => 'required',
-            'calidad' => 'required',
-            'hoja_tiempo' => 'required',
-            'acta' => 'nullable',
-            'ullage_inicial' => 'required',
-            'ullage_final' => 'required',
+            'nominacion' => ['required', 'file', 'mimes:pdf', 'max:2048'],
+            'embarque' => ['required', 'file', 'mimes:pdf', 'max:2048'],
+            'cantidad' => ['required', 'file', 'mimes:pdf', 'max:2048'],
+            'calidad' => ['required', 'file', 'mimes:pdf', 'max:2048'],
+            'hoja_tiempo' => ['required', 'file', 'mimes:pdf', 'max:2048'],
+            'acta' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_inicial' => ['required', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_final' => ['required', 'file', 'mimes:pdf', 'max:2048'],
         ];
     }
 

@@ -52,6 +52,14 @@ class Edit extends Component
             'operacion_id' => 'required',
             'nro_ruta' => ['required', 'integer', 'min:10000', 'max:1000000000', Rule::exists('rutas', 'nro_ruta')->whereNull('deleted_at')],
             'inspector_id' => ($this->validaciones['inspector'] ?? false) ? 'required' : 'nullable',
+            'nominacion' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'embarque' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'cantidad' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'calidad' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'hoja_tiempo' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'acta' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_inicial' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'ullage_final' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
         ];
     }
 

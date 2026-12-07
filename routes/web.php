@@ -71,6 +71,10 @@ Route::middleware('auth')->group(function () {
         return view('auditoria.eliminados');
     })->name('eliminados')->middleware('permission:auditoria.eliminados', 'check.new.user');
 
+    Route::get('/foros', function() {
+        return view('foros.index');
+    })->name('foros.index')->middleware('permission:foro.index', 'check.new.user');
+
     Route::get('/nueva-clave', function() {
         return view('cambiar_clave');
     })->name('nueva-clave');

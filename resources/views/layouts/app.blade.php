@@ -61,8 +61,8 @@
                 </a>
                 @endcan
 
-               @if(auth()->user()->can('auditoria.sesiones') || auth()->user()->can('auditoria.creados') || auth()->user()->can('auditoria.editados') || auth()->user()->can('auditoria.eliminados'))
-                <div x-data="{ open: {{ request()->routeIs('sesiones', 'creados', 'editados', 'eliminados') ? 'true' : 'false' }} }">
+               @if(auth()->user()->can('auditoria.sesiones') || auth()->user()->can('auditoria.creados') || auth()->user()->can('auditoria.editados') || auth()->user()->can('auditoria.eliminados') || auth()->user()->can('foro.index'))
+                <div x-data="{ open: {{ request()->routeIs('sesiones', 'creados', 'editados', 'eliminados', 'foros.index') ? 'true' : 'false' }} }">
                     <button @click="open = !open" 
                         class="w-full flex items-center justify-between p-2 rounded-lg transition-colors duration-200 group text-gray-600 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-700" :class="open ? 'bg-gray-200 dark:bg-zinc-700 text-gray-900 dark:text-zinc-100'  : ''">
                         
@@ -99,6 +99,12 @@
                         @can('auditoria.eliminados')
                         <a href="{{ route('eliminados') }}" @keydown.window="if ($event.key.toLowerCase() === 'b' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('eliminados') }}' }" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('eliminados') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                             <i class="far fa-circle text-[8px] mr-3"></i> Registros Borrados
+                        </a>
+                        @endcan
+
+                        @can('foro.index')
+                        <a href="{{ route('foros.index') }}" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('foros.*') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                            <i class="far fa-circle text-[8px] mr-3"></i> Reportes y Recomendaciones
                         </a>
                         @endcan
                     </div>
@@ -236,7 +242,7 @@
                 </div>
             </header>
 
-            <section class="p-6 overflow-auto custom-scrollbar">
+            <section class="flex-1 min-h-0 overflow-hidden p-6 custom-scrollbar">
                 {{ $slot }}
             </section>
         </main>

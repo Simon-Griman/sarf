@@ -2,17 +2,42 @@
 
 namespace App\Livewire;
 
+use App\Models\Foro;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Home extends Component
 {
-    public function disp()
+    public string $tipo = 'bug';
+
+    public string $descripcion = '';
+
+    protected function rules(): array
     {
-        $this->dispatch('notify', 
-                message: 'El Rola del Norte.', 
-                icon: 'success',
-                title: '¡Hecho!'
-            );
+        return [
+            'tipo' => ['required', 'in:bug,recomendacion'],
+            'descripcion' => ['required', 'string', 'max:2000'],
+        ];
+    }
+
+    public function enviar(): void
+    {
+        $datos = $this->validate();
+
+        Foro::create([
+            ...$datos,
+            'user_id' => Auth::id(),
+        ]);
+
+        $this->reset('descripcion');
+        $this->tipo = 'bug';
+
+        $this->dispatch(
+            'notify',
+            message: 'Tu aporte fue enviado correctamente.',
+            icon: 'success',
+            title: '¡Gracias!'
+        );
     }
 
     public function render()

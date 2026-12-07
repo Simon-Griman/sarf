@@ -23,7 +23,7 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 ## Notificaciones en tiempo real
 
-Las notificaciones de aplicación se almacenan en `notifications` y se envían al canal privado del usuario mediante Laravel Reverb. Configure `BROADCAST_CONNECTION=reverb` y las variables `REVERB_*` / `VITE_REVERB_*` en `.env`, ejecute `php artisan migrate` y arranque los servicios locales con `composer dev` (incluye servidor web, cola, Vite y Reverb).
+Las notificaciones de aplicación se almacenan en `notifications` y se envían al canal privado del usuario mediante Laravel Reverb. Configure `BROADCAST_CONNECTION=reverb` y las variables `REVERB_*` / `VITE_REVERB_*` en `.env`, ejecute `php artisan migrate` y arranque los servicios locales con `composer dev` (incluye servidor web, cola, Vite y Reverb). `REVERB_HOST` es el host que Laravel usa para publicar al servidor; `VITE_REVERB_HOST` es el host al que se conectan los navegadores, debe ser accesible desde cada cliente y se incorpora al bundle en `npm run build`. Si la aplicación y Reverb comparten host, puede dejarse vacío para usar el host de la página.
 
 Para emitir una notificación desde cualquier flujo de la aplicación:
 

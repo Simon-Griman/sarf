@@ -21,6 +21,25 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Notificaciones en tiempo real
+
+Las notificaciones de aplicación se almacenan en `notifications` y se envían al canal privado del usuario mediante Laravel Reverb. Configure `BROADCAST_CONNECTION=reverb` y las variables `REVERB_*` / `VITE_REVERB_*` en `.env`, ejecute `php artisan migrate` y arranque los servicios locales con `composer dev` (incluye servidor web, cola, Vite y Reverb).
+
+Para emitir una notificación desde cualquier flujo de la aplicación:
+
+```php
+use App\Notifications\SystemNotification;
+
+$user->notify(new SystemNotification(
+	'Nuevo registro',
+	'Se ha creado un nuevo cargamento.',
+	route('cargamento.index'),
+	'success',
+));
+```
+
+En producción, mantenga activos `php artisan reverb:start` y un worker de cola como `php artisan queue:work` junto con la aplicación web.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.

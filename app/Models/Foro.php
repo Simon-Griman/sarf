@@ -14,6 +14,7 @@ class Foro extends Model
         'user_id',
         'tipo',
         'descripcion',
+        'estado',
     ];
 
     public function user(): BelongsTo

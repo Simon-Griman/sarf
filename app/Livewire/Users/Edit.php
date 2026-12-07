@@ -4,6 +4,7 @@ namespace App\Livewire\Users;
 
 use App\Models\TerminalOrigen;
 use App\Models\User;
+use App\Notifications\SystemNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,15 @@ class Edit extends Component
 {
     public $user_id;
 
-    public $nombre, $cedula, $correo, $terminal_user, $rol;
+    public $nombre;
+
+    public $cedula;
+
+    public $correo;
+
+    public $terminal_user;
+
+    public $rol;
 
     public $selectedRoles = [];
 
@@ -52,7 +61,9 @@ class Edit extends Component
     {
         $user = User::findOrFail($this->user_id);
 
-        if ($user->roles->max('peso') >= Auth::user()->roles->max('peso')) return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+        if ($user->roles->max('peso') >= Auth::user()->roles->max('peso')) {
+            return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+        }
 
         $this->validate();
 
@@ -72,6 +83,11 @@ class Edit extends Component
         ]);
 
         $user->syncRoles($this->selectedRoles);
+        $user->notify(new SystemNotification(
+            title: 'Perfil actualizado',
+            message: Auth::user()->name.' actualizó tu perfil.',
+            icon: 'info',
+        ));
 
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente');
     }
@@ -80,7 +96,9 @@ class Edit extends Component
     {
         $user = User::find($this->user_id);
 
-        if ($user->roles->max('peso') >= Auth::user()->roles->max('peso')) return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+        if ($user->roles->max('peso') >= Auth::user()->roles->max('peso')) {
+            return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+        }
 
         $user->update([
             'password' => Hash::make($user->cedula),

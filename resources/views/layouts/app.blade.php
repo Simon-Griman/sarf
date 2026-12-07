@@ -36,6 +36,10 @@
                     <i class="fas fa-home mr-3"></i> Inicio
                 </a>
 
+                <a href="{{ route('foros.index') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('foros.*') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-comment-alt mr-3"></i> Solicitudes
+                </a>
+
                 @can('resumen.index')
                 <a href="{{ route('resumen.index') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('resumen.*') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                     <i class="fas fa-ship mr-3"></i> Resumen
@@ -61,8 +65,8 @@
                 </a>
                 @endcan
 
-               @if(auth()->user()->can('auditoria.sesiones') || auth()->user()->can('auditoria.creados') || auth()->user()->can('auditoria.editados') || auth()->user()->can('auditoria.eliminados') || auth()->user()->can('foro.index'))
-                <div x-data="{ open: {{ request()->routeIs('sesiones', 'creados', 'editados', 'eliminados', 'foros.index') ? 'true' : 'false' }} }">
+               @if(auth()->user()->can('auditoria.sesiones') || auth()->user()->can('auditoria.creados') || auth()->user()->can('auditoria.editados') || auth()->user()->can('auditoria.eliminados'))
+                <div x-data="{ open: {{ request()->routeIs('sesiones', 'creados', 'editados', 'eliminados') ? 'true' : 'false' }} }">
                     <button @click="open = !open" 
                         class="w-full flex items-center justify-between p-2 rounded-lg transition-colors duration-200 group text-gray-600 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-700" :class="open ? 'bg-gray-200 dark:bg-zinc-700 text-gray-900 dark:text-zinc-100'  : ''">
                         
@@ -102,11 +106,6 @@
                         </a>
                         @endcan
 
-                        @can('foro.index')
-                        <a href="{{ route('foros.index') }}" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('foros.*') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                            <i class="far fa-circle text-[8px] mr-3"></i> Reportes y Recomendaciones
-                        </a>
-                        @endcan
                     </div>
                 </div>
                 @endif
@@ -190,6 +189,20 @@
                 </div>
 
                 <div class="flex items-center space-x-4 ml-auto">
+
+                    <div class="relative" data-notifications data-user-id="{{ auth()->id() }}" data-endpoint="{{ route('notifications.index') }}">
+                        <button type="button" data-notification-toggle aria-expanded="false" aria-label="Notificaciones" class="relative p-2 rounded-lg bg-gray-100 dark:bg-zinc-700 text-gray-600 dark:text-zinc-200 hover:ring-2 hover:ring-gray-200 dark:hover:ring-zinc-600 transition-all">
+                            <i class="fas fa-bell" aria-hidden="true"></i>
+                            <span data-notification-count class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-[11px] leading-5 text-center">0</span>
+                        </button>
+                        <section data-notification-panel hidden class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg shadow-xl bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 z-50 overflow-hidden">
+                            <header class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-zinc-700">
+                                <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Notificaciones</h2>
+                                <button type="button" data-notification-read-all class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Marcar todas leídas</button>
+                            </header>
+                            <ul data-notification-list class="max-h-96 overflow-y-auto divide-y divide-gray-100 dark:divide-zinc-700" aria-live="polite"></ul>
+                        </section>
+                    </div>
                     
                     <button id="theme-toggle" class="p-2 rounded-lg bg-gray-100 dark:bg-zinc-700 text-gray-600 dark:text-yellow-400 focus:outline-none hover:ring-2 hover:ring-gray-200 dark:hover:ring-zinc-600 transition-all">
                         <i id="theme-toggle-light-icon" class="fas fa-sun hidden"></i>

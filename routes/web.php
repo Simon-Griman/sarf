@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CargamentoController;
 use App\Http\Controllers\CintilloController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ParcelaController;
 use App\Http\Controllers\PdfCargamentoController;
 use App\Http\Controllers\PdfResumenController;
@@ -29,6 +30,10 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -73,7 +78,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/foros', function() {
         return view('foros.index');
-    })->name('foros.index')->middleware('permission:foro.index', 'check.new.user');
+    })->name('foros.index')->middleware('check.new.user');
 
     Route::get('/nueva-clave', function() {
         return view('cambiar_clave');

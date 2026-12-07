@@ -1,4 +1,5 @@
 import './bootstrap';
+import './notifications';
 import Swal from 'sweetalert2';
 import '@fortawesome/fontawesome-free/js/all.js';
 window.Swal = Swal;

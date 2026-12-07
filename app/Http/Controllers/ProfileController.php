@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
+use App\Notifications\SystemNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +35,16 @@ class ProfileController extends Controller
         }
 
         $request->user()->save();
+
+        User::query()
+            ->whereKeyNot($request->user()->getKey())
+            ->each(function (User $recipient) use ($request): void {
+                $recipient->notify(new SystemNotification(
+                    title: 'Perfil actualizado',
+                    message: $request->user()->name.' actualizó su perfil.',
+                    icon: 'info',
+                ));
+            });
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

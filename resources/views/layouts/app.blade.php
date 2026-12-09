@@ -200,7 +200,7 @@
                                 <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Notificaciones</h2>
                                 <button type="button" data-notification-read-all class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Marcar todas leídas</button>
                             </header>
-                            <ul data-notification-list class="max-h-96 overflow-y-auto divide-y divide-gray-100 dark:divide-zinc-700" aria-live="polite"></ul>
+                            <ul data-notification-list class="max-h-96 overflow-y-auto custom-scrollbar divide-y divide-gray-100 dark:divide-zinc-700" aria-live="polite"></ul>
                         </section>
                     </div>
                     

@@ -48,6 +48,11 @@ class Parcela extends Model
         'VEF',
     ];
 
+    protected $casts = [
+        'temp' => 'decimal:1',
+        'API' => 'decimal:1',
+    ];
+
     public function cargamento(): BelongsTo
     {
         return $this->belongsTo(Cargamento::class);

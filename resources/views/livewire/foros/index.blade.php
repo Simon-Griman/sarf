@@ -1,11 +1,10 @@
-<div class="flex h-full min-h-0 flex-col">
-    <div class="mb-4 flex-none">
+<div>
+    <div class="mb-4">
         <h1 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100">Reportes y recomendaciones</h1>
         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Aportes enviados por los usuarios del sistema.</p>
     </div>
 
-    <div class="min-h-0 flex-1">
-        <x-table height="h-full">
+    <x-table max-height="max-h-[calc(100vh-210px)]">
             <x-slot name="thead">
                 <tr class="text-left text-zinc-900 dark:text-zinc-100">
                     <th class="whitespace-nowrap px-4 py-3.5 text-sm font-medium">Tipo</th>
@@ -69,6 +68,5 @@
                     <td colspan="{{ $puedeResolver ? 6 : 5 }}" class="p-2">{{ $foros->links() }}</td>
                 </tr>
             </x-slot>
-        </x-table>
-    </div>
+    </x-table>
 </div>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\TwoFactorAuthentication;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -82,4 +83,51 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect('/profile');
 
     $this->assertNotNull($user->fresh());
+});
+
+test('user can enable two factor authentication', function () {
+    $user = User::factory()->create();
+    $twoFactor = app(TwoFactorAuthentication::class);
+
+    $response = $this
+        ->actingAs($user)
+        ->post('/profile/two-factor', ['password' => 'password']);
+
+    $response
+        ->assertSessionHas('two_factor_pending_secret')
+        ->assertRedirect('/profile');
+
+    $secret = session('two_factor_pending_secret');
+
+    $response = $this
+        ->actingAs($user)
+        ->post('/profile/two-factor/confirm', [
+            'code' => $twoFactor->generateCode($secret),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/profile');
+
+    $this->assertTrue($user->refresh()->two_factor_enabled);
+    $this->assertNotNull($user->two_factor_secret);
+});
+
+test('user can disable two factor authentication', function () {
+    $user = User::factory()->create([
+        'two_factor_secret' => 'TESTSECRET',
+        'two_factor_enabled' => true,
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->delete('/profile/two-factor', ['password' => 'password']);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/profile');
+
+    $user->refresh();
+    $this->assertFalse($user->two_factor_enabled);
+    $this->assertNull($user->two_factor_secret);
 });

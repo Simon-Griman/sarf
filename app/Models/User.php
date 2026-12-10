@@ -18,7 +18,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasRoles, TracksCreacion, TracksEdicion, TracksEliminacion;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes, TracksCreacion, TracksEdicion, TracksEliminacion;
 
     /**
      * The attributes that are mass assignable.
@@ -32,7 +32,9 @@ class User extends Authenticatable
         'cedula',
         'terminal_origen_id',
         'new_user',
-        'reset_password_sent_at'
+        'reset_password_sent_at',
+        'two_factor_secret',
+        'two_factor_enabled',
     ];
 
     /**
@@ -55,6 +57,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_enabled' => 'boolean',
         ];
     }
 

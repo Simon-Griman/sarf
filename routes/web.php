@@ -9,6 +9,7 @@ use App\Http\Controllers\PdfResumenController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResumenController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,9 +37,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/two-factor', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
+    Route::post('/profile/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    Route::delete('/profile/two-factor', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+    Route::post('/profile/two-factor/cancel', [TwoFactorController::class, 'cancel'])->name('two-factor.cancel');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::get('/home', function() {
+    Route::get('/home', function () {
         return view('home');
     })->middleware('check.new.user')->name('home');
 
@@ -60,55 +65,57 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/cintillos', CintilloController::class)->name('cintillos')->middleware('permission:cintillos.index', 'check.new.user');
 
-    Route::get('/sesiones', function() {
+    Route::get('/sesiones', function () {
         return view('auditoria.sesiones');
     })->name('sesiones')->middleware('permission:auditoria.sesiones', 'check.new.user');
 
-    Route::get('/creados', function() {
+    Route::get('/creados', function () {
         return view('auditoria.creados');
     })->name('creados')->middleware('permission:auditoria.creados', 'check.new.user');
 
-    Route::get('/editados', function() {
+    Route::get('/editados', function () {
         return view('auditoria.editados');
     })->name('editados')->middleware('permission:auditoria.editados', 'check.new.user');
 
-    Route::get('/eliminados', function() {
+    Route::get('/eliminados', function () {
         return view('auditoria.eliminados');
     })->name('eliminados')->middleware('permission:auditoria.eliminados', 'check.new.user');
 
-    Route::get('/foros', function() {
+    Route::get('/foros', function () {
         return view('foros.index');
     })->name('foros.index')->middleware('check.new.user');
 
-    Route::get('/nueva-clave', function() {
+    Route::get('/nueva-clave', function () {
         return view('cambiar_clave');
     })->name('nueva-clave');
 
-    Route::get('/reset-password', function() {
+    Route::get('/reset-password', function () {
         return view('reset_password');
     })->name('reset-pass')->middleware('permission:reset-pass', 'check.new.user');
 
-    Route::get('/origen', function() {
+    Route::get('/origen', function () {
         return view('terminal.origen');
     })->name('origen')->middleware('permission:terminal.origen', 'check.new.user');
 
-    Route::get('/destino', function() {
+    Route::get('/destino', function () {
         return view('terminal.destino');
     })->name('destino')->middleware('permission:terminal.destino', 'check.new.user');
 
-    Route::get('/producto', function() {
+    Route::get('/producto', function () {
         return view('producto');
     })->name('producto')->middleware('permission:producto', 'check.new.user');
 
-    Route::get('/validaciones', function() {
+    Route::get('/validaciones', function () {
         return view('validaciones');
     })->name('validaciones')->middleware('permission:validaciones', 'check.new.user');
 
-    Route::get('/ruta', function() {
+    Route::get('/ruta', function () {
         return view('ruta');
     })->name('ruta')->middleware('permission:ruta.index', 'check.new.user');
 
-    Route::get('/el-rola-del-norte', function(){return view('rola');});
+    Route::get('/el-rola-del-norte', function () {
+        return view('rola');
+    });
 });
 
 require __DIR__.'/auth.php';

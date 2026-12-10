@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\TwoFactorAuthentication;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -38,4 +39,28 @@ test('users can logout', function () {
 
     $this->assertGuest();
     $response->assertRedirect('/');
+});
+
+test('users with two factor enabled must complete the challenge', function () {
+    $twoFactor = app(TwoFactorAuthentication::class);
+    $secret = $twoFactor->generateSecret();
+    $user = User::factory()->create([
+        'two_factor_secret' => $secret,
+        'two_factor_enabled' => true,
+    ]);
+
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertRedirect('/two-factor-challenge');
+    $response->assertSessionHas('two_factor_challenge');
+
+    $this->post('/two-factor-challenge', [
+        'code' => $twoFactor->generateCode($secret),
+    ]);
+
+    $this->assertAuthenticatedAs($user);
 });

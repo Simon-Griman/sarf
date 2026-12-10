@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Notifications\SystemNotification;
+use App\Services\TwoFactorAuthentication;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class ProfileController extends Controller
 {
@@ -18,8 +20,25 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $pendingSecret = $request->session()->get('two_factor_pending_secret');
+        $otpUri = null;
+        $qrCode = null;
+
+        if (is_string($pendingSecret)) {
+            $otpUri = app(TwoFactorAuthentication::class)->otpUri(
+                $pendingSecret,
+                $request->user()->email,
+            );
+            $qrCode = base64_encode(
+                QrCode::format('png')->size(220)->margin(1)->generate($otpUri)
+            );
+        }
+
         return view('profile.edit', [
             'user' => $request->user(),
+            'pendingTwoFactorSecret' => $pendingSecret,
+            'twoFactorOtpUri' => $otpUri,
+            'twoFactorQrCode' => $qrCode,
         ]);
     }
 

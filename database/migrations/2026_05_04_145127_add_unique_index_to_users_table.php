@@ -13,20 +13,24 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Eliminamos el índice anterior
             $table->dropUnique(['email']);
             $table->dropUnique(['cedula']);
+        });
 
-            // Creamos un índice funcional
-            // Si deleted_at es NULL, el índice usa el email. 
-            // Si NO es NULL (está borrado), el índice se vuelve NULL y MySQL ignora la restricción.
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('CREATE UNIQUE INDEX users_email_active_unique ON users (email) WHERE deleted_at IS NULL');
+            DB::statement('CREATE UNIQUE INDEX users_cedula_active_unique ON users (cedula) WHERE deleted_at IS NULL');
+
+            return;
+        }
+
+        if (DB::getDriverName() === 'mysql') {
             $sql = 'ALTER TABLE users ADD UNIQUE INDEX users_email_active_unique ((IF(deleted_at IS NULL, email, NULL)))';
-
             $sql2 = 'ALTER TABLE users ADD UNIQUE INDEX users_cedula_active_unique ((IF(deleted_at IS NULL, cedula, NULL)))';
 
             DB::statement($sql);
             DB::statement($sql2);
-        });
+        }
     }
 
     /**
@@ -34,13 +38,23 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            // 1. Eliminamos el índice funcional que creamos con el SQL crudo
-            // Nota: MySQL usa el nombre que le dimos en el statement: 'users_email_active_unique'
-            $table->dropIndex('users_email_active_unique');
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('DROP INDEX IF EXISTS users_email_active_unique');
+            DB::statement('DROP INDEX IF EXISTS users_cedula_active_unique');
 
-            // 2. Restauramos el índice único original de Laravel
+            Schema::table('users', function (Blueprint $table) {
+                $table->unique('email');
+                $table->unique('cedula');
+            });
+
+            return;
+        }
+
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropIndex('users_email_active_unique');
+            $table->dropIndex('users_cedula_active_unique');
             $table->unique('email');
+            $table->unique('cedula');
         });
     }
 };

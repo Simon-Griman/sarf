@@ -13,13 +13,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('resumens', function (Blueprint $table) {
-            
             $table->dropUnique(['nro_viaje']);
-
-            $sql = 'ALTER TABLE resumens ADD UNIQUE INDEX resumens_nro_viaje_active_unique ((IF(deleted_at IS NULL, nro_viaje, NULL)))';
-
-            DB::statement($sql);
         });
+
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('CREATE UNIQUE INDEX resumens_nro_viaje_active_unique ON resumens (nro_viaje) WHERE deleted_at IS NULL');
+
+            return;
+        }
+
+        DB::statement('ALTER TABLE resumens ADD UNIQUE INDEX resumens_nro_viaje_active_unique ((IF(deleted_at IS NULL, nro_viaje, NULL)))');
     }
 
     /**
@@ -27,8 +30,17 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('DROP INDEX IF EXISTS resumens_nro_viaje_active_unique');
+
+            Schema::table('resumens', function (Blueprint $table) {
+                $table->unique('nro_viaje');
+            });
+
+            return;
+        }
+
         Schema::table('resumens', function (Blueprint $table) {
-            
             $table->dropIndex('resumens_nro_viaje_active_unique');
             $table->unique('nro_viaje');
         });

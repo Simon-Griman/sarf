@@ -107,6 +107,26 @@ class Edit extends Component
         return redirect()->route('users.index')->with('success', 'Contraseña reseteada correctamente');
     }
 
+    public function removeTwoFactor()
+    {
+        $user = User::findOrFail($this->user_id);
+
+        if ($user->roles->max('peso') >= Auth::user()->roles->max('peso')) {
+            return redirect()->route('users.index')->with('error', 'No puedes editar un usuario con el mismo o mayor rol que tú');
+        }
+
+        if (! $user->two_factor_enabled) {
+            return redirect()->route('users.index')->with('error', 'Este usuario no tiene habilitada la autenticación en dos pasos');
+        }
+
+        $user->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_enabled' => false,
+        ])->save();
+
+        return redirect()->route('users.index')->with('success', 'Autenticación en dos pasos eliminada correctamente');
+    }
+
     public function render()
     {
         $user = User::find($this->user_id);

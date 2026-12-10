@@ -5,6 +5,15 @@
 
             <div class="inline-flex gap-x-2 float-right">
                 <x-warning-button wire:click="resetPassword"><i class="fa-solid fa-key pr-2"></i>Resetear Contraseña</x-warning-button>
+                @if ($user->two_factor_enabled)
+                    <x-danger-button
+                        type="button"
+                        wire:click="removeTwoFactor"
+                        wire:confirm="¿Está seguro de que desea eliminar la autenticación en dos pasos de este usuario?"
+                    >
+                        <i class="fa-solid fa-shield-halved pr-2"></i>Eliminar 2FA
+                    </x-danger-button>
+                @endif
             </div>
 
             <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">

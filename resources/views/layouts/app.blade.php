@@ -22,8 +22,12 @@
     
             <div class="flex w-64 items-center justify-between px-4 py-6 flex-shrink-0 border border-gray-100 dark:border-zinc-700 mx-auto mb-2">
                 <h2 class="text-[24px] font-bold text-center mx-auto w-full items-center">
-                    <a href="{{ route('home') }}" class="block w-full text-center border-0">
-                        <span class="text-yellow-400 dark:text-yellow-500">S</span><span class="text-blue-500 dark:text-blue-600">AR</span><span class="text-red-500 dark:text-red-600">F</span>
+                    <a href="{{ $systemName === 'SAF' ? route('home') : route('saf') }}" class="block w-full text-center border-0">
+                        @if ($systemName === 'SAF')
+                            <span class="text-yellow-400 dark:text-yellow-500">S</span><span class="text-blue-500 dark:text-blue-600">A</span><span class="text-red-500 dark:text-red-600">F</span>
+                        @else
+                            <span class="text-yellow-400 dark:text-yellow-500">S</span><span class="text-blue-500 dark:text-blue-600">AR</span><span class="text-red-500 dark:text-red-600">F</span>
+                        @endif
                     </a>
                 </h2>
                 <button id="close-sidebar" class="lg:hidden text-gray-500">
@@ -31,6 +35,13 @@
                 </button>
             </div>
 
+            @if ($systemName === 'SAF')
+            <nav class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
+                <a href="{{ route('saf') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('saf') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-home mr-3"></i> Inicio
+                </a>
+            </nav>
+            @elseif ($showSidebar)
             <nav x-data="{}" class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
                 <a href="{{ route('home') }}" @keydown.window="if ($event.key.toLowerCase() === 'i' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('home') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('home') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                     <i class="fas fa-home mr-3"></i> Inicio
@@ -157,6 +168,7 @@
                 </a>
                 @endcan
             </nav>
+            @endif
         </aside>
 
         <main class="flex-1 flex flex-col overflow-y-auto">

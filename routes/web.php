@@ -47,6 +47,10 @@ Route::middleware('auth')->group(function () {
         return view('home');
     })->middleware('check.new.user')->name('home');
 
+    Route::get('/saf', function () {
+        return view('saf');
+    })->middleware('check.new.user')->name('saf');
+
     Route::resource('/resumen', ResumenController::class)->only('index', 'create', 'edit')->middleware('check.new.user')->names('resumen');
 
     Route::resource('/cargamento', CargamentoController::class)->only('index', 'create', 'edit')->middleware('check.new.user')->names('cargamento');

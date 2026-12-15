@@ -13,7 +13,7 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        //php artisan db:seed --class=RoleSeeder
+        // php artisan db:seed --class=RoleSeeder
 
         Role::firstOrCreate(['name' => 'super-admin', 'peso' => 10]);
         $rolAdmin = Role::firstOrCreate(['name' => 'admin', 'peso' => 5]);
@@ -68,5 +68,6 @@ class RoleSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'reset-pass'])->assignRole([$rolAdmin]);
 
         Permission::firstOrCreate(['name' => 'validaciones'])->assignRole([$rolAdmin, $rolConfiguracion]);
+        Permission::firstOrCreate(['name' => 'notifications.send'])->assignRole([$rolAdmin]);
     }
 }

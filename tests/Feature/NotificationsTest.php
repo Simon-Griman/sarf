@@ -1,8 +1,13 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\SystemNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 function createNotificationUser(string $email): User
 {
@@ -77,4 +82,62 @@ it('marks all of the authenticated users notifications as read', function () {
 
 it('requires authentication to access the notification inbox', function () {
     $this->getJson(route('notifications.index'))->assertUnauthorized();
+});
+
+it('allows an authorized user to send notifications to selected users', function () {
+    Notification::fake();
+
+    $sender = createNotificationUser('sender@example.test');
+    $recipient = createNotificationUser('recipient@example.test');
+    $otherRecipient = createNotificationUser('other-recipient@example.test');
+    $role = Role::create(['name' => 'notification-admin']);
+    $permission = Permission::create(['name' => 'notifications.send']);
+    $role->givePermissionTo($permission);
+    $sender->assignRole($role);
+
+    Livewire::actingAs($sender)
+        ->test(\App\Livewire\Notifications\Send::class)
+        ->set('recipientType', 'users')
+        ->set('selectedUserIds', [$recipient->id])
+        ->set('title', 'Aviso administrativo')
+        ->set('message', 'Este es el mensaje de prueba.')
+        ->set('icon', 'success')
+        ->call('send')
+        ->assertHasNoErrors();
+
+    Notification::assertSentTo(
+        $recipient,
+        SystemNotification::class,
+        fn (SystemNotification $notification) => $notification->title === 'Aviso administrativo'
+            && $notification->message === 'Este es el mensaje de prueba.'
+            && $notification->icon === 'success'
+    );
+    Notification::assertNotSentTo($otherRecipient, SystemNotification::class);
+});
+
+it('allows an admin to send notifications to all users', function () {
+    Notification::fake();
+
+    $sender = createNotificationUser('admin-sender@example.test');
+    $recipient = createNotificationUser('admin-recipient@example.test');
+    $adminRole = Role::create(['name' => 'admin']);
+    $permission = Permission::firstOrCreate(['name' => 'notifications.send']);
+    $adminRole->givePermissionTo($permission);
+    $sender->assignRole($adminRole);
+
+    Livewire::actingAs($sender)
+        ->test(\App\Livewire\Notifications\Send::class)
+        ->set('recipientType', 'all')
+        ->set('title', 'Aviso para administradores')
+        ->set('message', 'Los usuarios administradores pueden enviar avisos.')
+        ->set('icon', 'info')
+        ->call('send')
+        ->assertHasNoErrors();
+
+    Notification::assertSentTo(
+        $recipient,
+        SystemNotification::class,
+        fn (SystemNotification $notification) => $notification->title === 'Aviso para administradores'
+            && $notification->message === 'Los usuarios administradores pueden enviar avisos.'
+    );
 });

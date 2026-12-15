@@ -76,6 +76,12 @@
                 </a>
                 @endcan
 
+                @can('notifications.send')
+                <a href="{{ route('notifications.send') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('notifications.send') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-bell mr-3"></i> Notificaciones
+                </a>
+                @endcan
+
                @if(auth()->user()->can('auditoria.sesiones') || auth()->user()->can('auditoria.creados') || auth()->user()->can('auditoria.editados') || auth()->user()->can('auditoria.eliminados'))
                 <div x-data="{ open: {{ request()->routeIs('sesiones', 'creados', 'editados', 'eliminados') ? 'true' : 'false' }} }">
                     <button @click="open = !open" 

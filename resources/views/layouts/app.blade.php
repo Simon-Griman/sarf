@@ -29,6 +29,7 @@
                             <span class="text-yellow-400 dark:text-yellow-500">S</span><span class="text-blue-500 dark:text-blue-600">AR</span><span class="text-red-500 dark:text-red-600">F</span>
                         @endif
                     </a>
+                    <span class="mt-1 block text-xs font-normal leading-none text-gray-500 dark:text-zinc-400">Versión 1.1.1</span>
                 </h2>
                 <button id="close-sidebar" class="lg:hidden text-gray-500">
                     <i class="fas fa-times"></i>

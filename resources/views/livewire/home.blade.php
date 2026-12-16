@@ -1,5 +1,5 @@
 <div class="w-full p-4 sm:p-6">
-  <div class="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:items-start">
+  <div class="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:items-stretch">
     <div class="min-w-0 space-y-6">
       <div class="w-full rounded-r-xl border border-l-4 border-amber-500 bg-amber-50 p-6 shadow-sm dark:border-amber-900/30 dark:bg-amber-950/20">
         <div class="flex items-start gap-4">
@@ -62,13 +62,40 @@
           <div class="flex items-center justify-between gap-4">
             <div>
               <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">Novedades del sistema</p>
-              <h2 class="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">Versión 1.1.1</h2>
+              <h2 class="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">Versión 1.2.0</h2>
             </div>
             <span class="rounded-full bg-blue-600 px-3 py-1 text-xs font-bold text-white">Actual</span>
           </div>
         </div>
 
-        <ol class="divide-y divide-zinc-100 dark:divide-zinc-700">
+        <ol class="h-[26rem] overflow-y-auto custom-scrollbar divide-y divide-zinc-100 dark:divide-zinc-700 lg:h-[30rem]">
+          <li class="px-6 py-4">
+            <div class="flex items-start gap-3">
+              <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500"></span>
+              <div>
+                <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Actualización a la versión 1.2.0</p>
+                <p class="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">El sistema se actualizó a la versión 1.2.0.</p>
+              </div>
+            </div>
+          </li>
+          <li class="px-6 py-4">
+            <div class="flex items-start gap-3">
+              <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500"></span>
+              <div>
+                <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Selector de módulos en modal</p>
+                <p class="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">Se mejoró el cambio entre módulos con un modal integrado a la navegación.</p>
+              </div>
+            </div>
+          </li>
+          <li class="px-6 py-4">
+            <div class="flex items-start gap-3">
+              <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500"></span>
+              <div>
+                <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Novedades del sistema</p>
+                <p class="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">Se añadió este espacio para informar sobre las actualizaciones y mejoras del sistema.</p>
+              </div>
+            </div>
+          </li>
           <li class="px-6 py-4">
             <div class="flex items-start gap-3">
               <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500"></span>

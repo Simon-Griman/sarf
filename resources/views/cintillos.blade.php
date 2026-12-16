@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout system-name="CONFIGURACION" :show-sidebar="false">
 
     <x-slot name="title">Cintillos</x-slot>
 

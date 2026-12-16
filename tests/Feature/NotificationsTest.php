@@ -84,6 +84,20 @@ it('requires authentication to access the notification inbox', function () {
     $this->getJson(route('notifications.index'))->assertUnauthorized();
 });
 
+it('renders the notification form inside the configuration area', function () {
+    $sender = createNotificationUser('configuration-notifications@example.test');
+    $role = Role::create(['name' => 'configuration-notification-admin']);
+    $role->givePermissionTo(Permission::create(['name' => 'notifications.send']));
+    $sender->assignRole($role);
+
+    $this->actingAs($sender)
+        ->get(route('notifications.send'))
+        ->assertOk()
+        ->assertSee('Configuración')
+        ->assertSee('Usuarios')
+        ->assertDontSee('href="'.route('foros.index').'"', false);
+});
+
 it('allows an authorized user to send notifications to selected users', function () {
     Notification::fake();
 

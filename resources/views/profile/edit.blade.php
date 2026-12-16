@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout system-name="CONFIGURACION" :show-sidebar="false">
 
     <x-slot name="title">Perfil</x-slot>
 
@@ -12,19 +12,19 @@
 
     <div class="">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white dark:bg-zinc-800 shadow sm:rounded-lg">
+            <div id="perfil" class="p-4 sm:p-8 bg-white dark:bg-zinc-800 shadow sm:rounded-lg scroll-mt-6">
                 <div class="max-w-xl">
                     @include('profile.partials.update-profile-information-form')
                 </div>
             </div>
 
-            <div class="p-4 sm:p-8 bg-white dark:bg-zinc-800 shadow sm:rounded-lg">
+            <div id="seguridad" class="p-4 sm:p-8 bg-white dark:bg-zinc-800 shadow sm:rounded-lg scroll-mt-6">
                 <div class="max-w-xl">
                     @include('profile.partials.update-password-form')
                 </div>
             </div>
 
-            <div class="p-4 sm:p-8 bg-white dark:bg-zinc-800 shadow sm:rounded-lg">
+            <div id="dos-factores" class="p-4 sm:p-8 bg-white dark:bg-zinc-800 shadow sm:rounded-lg scroll-mt-6">
                 <div class="max-w-xl">
                     @include('profile.partials.two-factor-authentication-form')
                 </div>

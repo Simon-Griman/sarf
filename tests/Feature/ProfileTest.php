@@ -13,6 +13,30 @@ test('profile page is displayed', function () {
     $response->assertOk();
 });
 
+test('profile page uses the independent configuration sidebar', function () {
+    $user = User::factory()->create();
+    $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super-admin']);
+    $user->assignRole($role);
+
+    $response = $this
+        ->actingAs($user)
+        ->get('/profile');
+
+    $response
+        ->assertOk()
+        ->assertSee('Configuración')
+        ->assertSee('href="'.route('users.index').'"', false)
+        ->assertSee('Usuarios')
+        ->assertSee('Notificaciones')
+        ->assertSee('Cintillos')
+        ->assertSee('Terminal Origen')
+        ->assertSee('Terminal Destino')
+        ->assertSee('Productos')
+        ->assertSee('Validaciones')
+        ->assertDontSee('Solicitudes')
+        ->assertDontSee('Resúmenes');
+});
+
 test('profile information can be updated', function () {
     $user = User::factory()->create();
 

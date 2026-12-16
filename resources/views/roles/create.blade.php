@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout system-name="SEGURIDAD" :show-sidebar="false">
     <x-slot name="title">Roles</x-slot>
 
     <x-h2>Crear Rol</x-h2>

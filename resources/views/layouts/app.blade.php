@@ -21,16 +21,83 @@
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-zinc-800 border-r dark:border-zinc-700 shadow-lg transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 h-screen flex flex-col">
     
             <div class="flex w-64 items-center justify-between px-4 py-6 flex-shrink-0 border border-gray-100 dark:border-zinc-700 mx-auto mb-2">
-                <h2 class="text-[24px] font-bold text-center mx-auto w-full items-center">
-                    <a href="{{ $systemName === 'SAF' ? route('home') : route('saf') }}" class="block w-full text-center border-0">
-                        @if ($systemName === 'SAF')
+                <div x-data="{ systemsOpen: false }"
+                     @keydown.escape.window="systemsOpen = false"
+                     class="mx-auto w-full text-center">
+                    <button type="button"
+                            @click="systemsOpen = true"
+                            class="block w-full border-0 text-[24px] font-bold leading-tight focus:outline-none"
+                            aria-label="Abrir menú de sistemas"
+                            :aria-expanded="systemsOpen">
+                        @if ($systemName === 'CONFIGURACION')
+                            <span class="text-yellow-400 dark:text-yellow-500">Configur</span><span class="text-blue-500 dark:text-blue-600">ación</span>
+                        @elseif ($systemName === 'SEGURIDAD')
+                            <span class="text-yellow-400 dark:text-yellow-500">Segur</span><span class="text-blue-500 dark:text-blue-600">idad</span>
+                        @elseif ($systemName === 'SAF')
                             <span class="text-yellow-400 dark:text-yellow-500">S</span><span class="text-blue-500 dark:text-blue-600">A</span><span class="text-red-500 dark:text-red-600">F</span>
                         @else
                             <span class="text-yellow-400 dark:text-yellow-500">S</span><span class="text-blue-500 dark:text-blue-600">AR</span><span class="text-red-500 dark:text-red-600">F</span>
                         @endif
-                    </a>
+                    </button>
                     <span class="mt-1 block text-xs font-normal leading-none text-gray-500 dark:text-zinc-400">Versión 1.1.1</span>
-                </h2>
+
+                    <div x-show="systemsOpen"
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0"
+                         x-transition:enter-end="opacity-100"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         class="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4"
+                         style="display: none;"
+                         role="dialog"
+                         aria-modal="true"
+                         aria-labelledby="systems-menu-title"
+                         @click.self="systemsOpen = false">
+                        <div class="w-full max-w-sm rounded-2xl bg-white p-5 text-left shadow-2xl dark:bg-zinc-800"
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 scale-95"
+                             x-transition:enter-end="opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-150"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95">
+                            <div class="mb-4 flex items-center justify-between">
+                                <h2 id="systems-menu-title" class="text-lg font-semibold text-gray-900 dark:text-white">Sistemas</h2>
+                                <button type="button"
+                                        @click="systemsOpen = false"
+                                        class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                        aria-label="Cerrar menú">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+
+                            <nav class="space-y-2">
+                                <a href="{{ route('home') }}"
+                                   class="flex items-center rounded-lg border px-4 py-3 transition-colors {{ $systemName === 'SARF' ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-900/30 dark:text-blue-300' : 'border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-blue-500 dark:hover:bg-zinc-700' }}">
+                                    <i class="fas fa-chart-line mr-3 {{ $systemName === 'SARF' ? 'text-blue-500' : 'text-gray-500 dark:text-zinc-400' }}"></i>
+                                    <span class="font-medium">SARF</span>
+                                </a>
+                                <a href="{{ route('saf') }}"
+                                   class="flex items-center rounded-lg border px-4 py-3 transition-colors {{ $systemName === 'SAF' ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-900/30 dark:text-blue-300' : 'border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-blue-500 dark:hover:bg-zinc-700' }}">
+                                    <i class="fas fa-table-columns mr-3 {{ $systemName === 'SAF' ? 'text-blue-500' : 'text-gray-500 dark:text-zinc-400' }}"></i>
+                                    <span class="font-medium">SAF</span>
+                                </a>
+                                @if (auth()->user()->hasAnyRole(['admin', 'super-admin']))
+                                    <a href="{{ route('users.index') }}"
+                                       class="flex items-center rounded-lg border px-4 py-3 transition-colors {{ $systemName === 'CONFIGURACION' ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-900/30 dark:text-blue-300' : 'border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-blue-500 dark:hover:bg-zinc-700' }}">
+                                        <i class="fas fa-cog mr-3 {{ $systemName === 'CONFIGURACION' ? 'text-blue-500' : 'text-gray-500 dark:text-zinc-400' }}"></i>
+                                        <span class="font-medium">Configuración</span>
+                                    </a>
+                                    <a href="{{ route('roles.index') }}"
+                                       class="flex items-center rounded-lg border px-4 py-3 transition-colors {{ $systemName === 'SEGURIDAD' ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-900/30 dark:text-blue-300' : 'border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-blue-500 dark:hover:bg-zinc-700' }}">
+                                        <i class="fas fa-shield-halved mr-3 {{ $systemName === 'SEGURIDAD' ? 'text-blue-500' : 'text-gray-500 dark:text-zinc-400' }}"></i>
+                                        <span class="font-medium">Seguridad</span>
+                                    </a>
+                                @endif
+                            </nav>
+                        </div>
+                    </div>
+                </div>
                 <button id="close-sidebar" class="lg:hidden text-gray-500">
                     <i class="fas fa-times"></i>
                 </button>
@@ -41,6 +108,101 @@
                 <a href="{{ route('saf') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('saf') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                     <i class="fas fa-home mr-3"></i> Inicio
                 </a>
+            </nav>
+            @elseif ($systemName === 'CONFIGURACION')
+            <nav class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
+                @can('users.index')
+                <a href="{{ route('users.index') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('users.*') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-users mr-3"></i> Usuarios
+                </a>
+                @endcan
+
+                @can('notifications.send')
+                <a href="{{ route('notifications.send') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('notifications.send') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-bell mr-3"></i> Notificaciones
+                </a>
+                @endcan
+
+                @can('cintillos.index')
+                <a href="{{ route('cintillos') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('cintillos') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-flag mr-3"></i> Cintillos
+                </a>
+                @endcan
+
+                @can('terminal.origen')
+                <a href="{{ route('origen') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('origen') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-flag mr-3"></i> Terminal Origen
+                </a>
+                @endcan
+
+                @can('terminal.destino')
+                <a href="{{ route('destino') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('destino') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-flag mr-3"></i> Terminal Destino
+                </a>
+                @endcan
+
+                @can('producto')
+                <a href="{{ route('producto') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('producto') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-oil-well mr-3"></i> Productos
+                </a>
+                @endcan
+
+                @can('validaciones')
+                <a href="{{ route('validaciones') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('validaciones') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-check mr-3"></i> Validaciones
+                </a>
+                @endcan
+            </nav>
+            @elseif ($systemName === 'SEGURIDAD')
+            <nav class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
+                @can('roles.index')
+                <a href="{{ route('roles.index') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('roles.*') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-unlock mr-3"></i> Roles
+                </a>
+                @endcan
+
+                @can('reset-pass')
+                <a href="{{ route('reset-pass') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('reset-pass') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-key mr-3"></i> Resetear Clave
+                </a>
+                @endcan
+
+                @if(auth()->user()->can('auditoria.sesiones') || auth()->user()->can('auditoria.creados') || auth()->user()->can('auditoria.editados') || auth()->user()->can('auditoria.eliminados'))
+                <div x-data="{ open: {{ request()->routeIs('sesiones', 'creados', 'editados', 'eliminados') ? 'true' : 'false' }} }">
+                    <button type="button" @click="open = !open"
+                        class="w-full flex items-center justify-between p-2 rounded-lg transition-colors duration-200 text-gray-600 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-700"
+                        :class="open ? 'bg-gray-200 dark:bg-zinc-700 text-gray-900 dark:text-zinc-100' : ''">
+                        <span class="flex items-center">
+                            <i class="fas fa-eye w-5 h-5 mr-3"></i>
+                            <span>Auditoría</span>
+                        </span>
+                        <i class="fas fa-chevron-down text-[10px] transition-transform duration-300" :class="open ? 'rotate-180' : ''"></i>
+                    </button>
+
+                    <div x-show="open" x-collapse.duration.700ms class="mt-1 ml-4 border-l border-gray-200 dark:border-zinc-700 space-y-1">
+                        @can('auditoria.sesiones')
+                        <a href="{{ route('sesiones') }}" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('sesiones') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                            <i class="far fa-circle text-[8px] mr-3"></i> Sesiones
+                        </a>
+                        @endcan
+                        @can('auditoria.creados')
+                        <a href="{{ route('creados') }}" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('creados') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                            <i class="far fa-circle text-[8px] mr-3"></i> Registros Añadidos
+                        </a>
+                        @endcan
+                        @can('auditoria.editados')
+                        <a href="{{ route('editados') }}" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('editados') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                            <i class="far fa-circle text-[8px] mr-3"></i> Registros Editados
+                        </a>
+                        @endcan
+                        @can('auditoria.eliminados')
+                        <a href="{{ route('eliminados') }}" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('eliminados') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                            <i class="far fa-circle text-[8px] mr-3"></i> Registros Borrados
+                        </a>
+                        @endcan
+                    </div>
+                </div>
+                @endif
             </nav>
             @elseif ($showSidebar)
             <nav x-data="{}" class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
@@ -71,109 +233,6 @@
                 </a>
                 @endcan
 
-                @can('users.index')
-                <a href="{{ route('users.index') }}" @keydown.window="if ($event.key.toLowerCase() === 'u' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('users.index') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('users.*') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-users mr-3"></i> Usuarios
-                </a>
-                @endcan
-
-                @can('notifications.send')
-                <a href="{{ route('notifications.send') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('notifications.send') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-bell mr-3"></i> Notificaciones
-                </a>
-                @endcan
-
-               @if(auth()->user()->can('auditoria.sesiones') || auth()->user()->can('auditoria.creados') || auth()->user()->can('auditoria.editados') || auth()->user()->can('auditoria.eliminados'))
-                <div x-data="{ open: {{ request()->routeIs('sesiones', 'creados', 'editados', 'eliminados') ? 'true' : 'false' }} }">
-                    <button @click="open = !open" 
-                        class="w-full flex items-center justify-between p-2 rounded-lg transition-colors duration-200 group text-gray-600 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-700" :class="open ? 'bg-gray-200 dark:bg-zinc-700 text-gray-900 dark:text-zinc-100'  : ''">
-                        
-                        <div class="flex items-center">
-                            <i class="fas fa-eye w-5 h-5 mr-3"></i> <span class="font-medium dark:hover:bg-zinc-700">Auditoría</span>
-                        </div>
-
-                        <i class="fas fa-chevron-down text-[10px] transition-transform duration-300"
-                        :class="open ? 'rotate-180' : ''"></i>
-                    </button>
-
-                    <div x-show="open" 
-                        x-collapse.duration.700ms 
-                        class="mt-1 ml-4 border-l border-gray-200 dark:border-zinc-700 space-y-1">
-
-                        @can('auditoria.sesiones')
-                        <a href="{{ route('sesiones') }}" @keydown.window="if ($event.key.toLowerCase() === 's' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('sesiones') }}' }" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('sesiones') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                            <i class="far fa-circle text-[8px] mr-3"></i> Sesiones
-                        </a>
-                        @endcan
-                        
-                        @can('auditoria.creados')
-                        <a href="{{ route('creados') }}" @keydown.window="if ($event.key.toLowerCase() === 'a' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('creados') }}' }" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('creados') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                            <i class="far fa-circle text-[8px] mr-3"></i> Registros Añadidos
-                        </a>
-                        @endcan
-
-                        @can('auditoria.editados')
-                        <a href="{{ route('editados') }}" @keydown.window="if ($event.key.toLowerCase() === 'e' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('editados') }}' }" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('editados') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                            <i class="far fa-circle text-[8px] mr-3"></i> Registros Editados
-                        </a>
-                        @endcan
-
-                        @can('auditoria.eliminados')
-                        <a href="{{ route('eliminados') }}" @keydown.window="if ($event.key.toLowerCase() === 'b' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('eliminados') }}' }" class="p-2 pl-6 text-sm rounded-lg transition-all flex items-center dark:text-gray-400 {{ request()->routeIs('eliminados') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                            <i class="far fa-circle text-[8px] mr-3"></i> Registros Borrados
-                        </a>
-                        @endcan
-
-                    </div>
-                </div>
-                @endif
-
-                @can('roles.index')
-                <a href="{{ route('roles.index') }}" @keydown.window="if ($event.key.toLowerCase() === 'p' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('roles.index') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('roles.*') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-unlock mr-3"></i> Roles
-                </a>
-                @endcan
-
-                @can('cintillos.index')
-                <a href="{{ route('cintillos') }}" @keydown.window="if ($event.key.toLowerCase() === '1' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('cintillos') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('cintillos') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-flag mr-3"></i> Cintillos
-                </a>
-                @endcan
-
-                @can('reset-pass')
-                <a href="{{ route('reset-pass') }}" @keydown.window="if ($event.key.toLowerCase() === '2' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('reset-pass') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('reset-pass') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-key mr-3"></i> Resetear Clave
-                    @if (App\Models\User::whereNotNull('reset_password_sent_at')->count())
-                    <span class="flex items-center justify-center w-6 h-6 text-xs font-bold rounded-md absolute right-5 {{ request()->routeIs('reset-pass') ? 'bg-white/20 text-white' : 'bg-amber-500 text-white' }}">
-                        {{ App\Models\User::whereNotNull('reset_password_sent_at')->count() }}
-                    </span>
-                    @endif
-                </a>
-                @endcan
-
-                @can('terminal.origen')
-                <a href="{{ route('origen') }}" @keydown.window="if ($event.key.toLowerCase() === '3' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('origen') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('origen') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-flag mr-3"></i> Terminal Origen
-                </a>
-                @endcan
-
-                @can('terminal.destino')
-                <a href="{{ route('destino') }}" @keydown.window="if ($event.key.toLowerCase() === '4' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('destino') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('destino') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-flag mr-3"></i> Terminal Destino
-                </a>
-                @endcan
-
-                @can('producto')
-                <a href="{{ route('producto') }}" @keydown.window="if ($event.key.toLowerCase() === '5' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('producto') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('producto') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-oil-well mr-3"></i> Productos
-                </a>
-                @endcan
-
-                @can('validaciones')
-                <a href="{{ route('validaciones') }}" @keydown.window="if ($event.key.toLowerCase() === '6' && !$event.target.closest('input, textarea, select')) { window.location.href = '{{ route('validaciones') }}' }" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('validaciones') ? 'bg-blue-500 dark:text-white text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
-                    <i class="fas fa-check mr-3"></i> Validaciones
-                </a>
-                @endcan
             </nav>
             @endif
         </aside>

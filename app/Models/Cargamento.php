@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Cargamento extends Model
 {
-    use SoftDeletes, HasFactory, TracksCreacion, TracksEdicion, TracksEliminacion;
+    use HasFactory, SoftDeletes, TracksCreacion, TracksEdicion, TracksEliminacion;
 
     protected $fillable = [
         'terminal_origen_id',
@@ -58,5 +59,15 @@ class Cargamento extends Model
     public function ruta(): BelongsTo
     {
         return $this->belongsTo(Ruta::class);
+    }
+
+    public function facturas(): HasMany
+    {
+        return $this->hasMany(Factura::class);
+    }
+
+    public function ultimaFactura(): HasOne
+    {
+        return $this->hasOne(Factura::class)->latestOfMany();
     }
 }

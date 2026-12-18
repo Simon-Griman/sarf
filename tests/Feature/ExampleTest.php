@@ -19,11 +19,47 @@ test('the saf section is accessible and has no sidebar navigation', function () 
         ->assertSee('SAF')
         ->assertSee('href="'.route('home').'"', false)
         ->assertSee('href="'.route('saf').'"', false)
+        ->assertSee('href="'.route('saf.buscar-embarque').'"', false)
+        ->assertSee('Buscar Facturas')
+        ->assertSee('href="'.route('saf.buscar-facturas').'"', false)
         ->assertDontSee('href="'.route('users.index').'"', false)
         ->assertDontSee('href="'.route('roles.index').'"', false)
         ->assertSee('Inicio')
+        ->assertSee('Generar Factura')
+        ->assertDontSee('Número de embarque')
         ->assertDontSee('Solicitudes')
         ->assertDontSee('Resúmenes');
+});
+
+test('the SAF shipment search has its own sidebar section', function () {
+    $user = \App\Models\User::factory()->create();
+    $user->syncRoles([]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('saf.buscar-embarque'));
+
+    $response
+        ->assertOk()
+        ->assertSee('Buscar embarque')
+        ->assertSee('Número de embarque')
+        ->assertSee('href="'.route('saf').'"', false)
+        ->assertSee('href="'.route('saf.buscar-embarque').'"', false);
+});
+
+test('the SAF invoice search route displays its search form', function () {
+    $user = \App\Models\User::factory()->create();
+    $user->syncRoles([]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('saf.buscar-facturas'));
+
+    $response
+        ->assertOk()
+        ->assertSee('Buscar Facturas')
+        ->assertSee('Número de factura')
+        ->assertSee('Generar Factura');
 });
 
 test('the security section has its independent sidebar', function () {

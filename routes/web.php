@@ -5,6 +5,7 @@ use App\Http\Controllers\CintilloController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ParcelaController;
 use App\Http\Controllers\PdfCargamentoController;
+use App\Http\Controllers\PdfFacturaController;
 use App\Http\Controllers\PdfResumenController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResumenController;
@@ -53,6 +54,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/saf', function () {
         return view('saf');
     })->middleware('check.new.user')->name('saf');
+
+    Route::get('/saf/buscar-embarque', function () {
+        return view('saf.buscar-embarque');
+    })->middleware('check.new.user')->name('saf.buscar-embarque');
+
+    Route::get('/saf/buscar-facturas', function () {
+        return view('saf.buscar-facturas');
+    })->middleware('check.new.user')->name('saf.buscar-facturas');
+
+    Route::get('/facturas/{factura}/pdf', [PdfFacturaController::class, 'generarDocumento'])
+        ->middleware('check.new.user')
+        ->name('facturas.pdf');
+
+    Route::get('/facturas/{factura}/pdf/descargar', [PdfFacturaController::class, 'descargarDocumento'])
+        ->middleware('check.new.user')
+        ->name('facturas.pdf.descargar');
 
     Route::resource('/resumen', ResumenController::class)->only('index', 'create', 'edit')->middleware('check.new.user')->names('resumen');
 
@@ -111,6 +128,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/producto', function () {
         return view('producto');
     })->name('producto')->middleware('permission:producto', 'check.new.user');
+
+    Route::get('/clientes', function () {
+        return view('clientes');
+    })->name('clientes')->middleware('permission:clientes.index', 'check.new.user');
 
     Route::get('/validaciones', function () {
         return view('validaciones');

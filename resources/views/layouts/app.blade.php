@@ -108,6 +108,12 @@
                 <a href="{{ route('saf') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('saf') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                     <i class="fas fa-home mr-3"></i> Inicio
                 </a>
+                <a href="{{ route('saf.buscar-embarque') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('saf.buscar-embarque') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-ship mr-3"></i> Generar Factura
+                </a>
+                <a href="{{ route('saf.buscar-facturas') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('saf.buscar-facturas') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-file-invoice-dollar mr-3"></i> Buscar Facturas
+                </a>
             </nav>
             @elseif ($systemName === 'CONFIGURACION')
             <nav class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
@@ -144,6 +150,12 @@
                 @can('producto')
                 <a href="{{ route('producto') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('producto') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                     <i class="fas fa-oil-well mr-3"></i> Productos
+                </a>
+                @endcan
+
+                @can('clientes.index')
+                <a href="{{ route('clientes') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('clientes') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-users mr-3"></i> Clientes
                 </a>
                 @endcan
 

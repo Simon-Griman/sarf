@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
         $this->call(ResumenSeeder::class);
         $this->call(RutaSeeder::class);
         $this->call(CargamentoSeeder::class);
+        $this->call(ClienteSeeder::class);
         $this->call(UserLoginSeeder::class);
         $this->call(ValidacionesSeeder::class);
     }

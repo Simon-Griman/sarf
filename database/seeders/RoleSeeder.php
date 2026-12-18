@@ -70,6 +70,11 @@ class RoleSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'clientes.edit'])->assignRole([$rolAdmin, $rolConfiguracion]);
         Permission::firstOrCreate(['name' => 'clientes.destroy'])->assignRole([$rolAdmin, $rolConfiguracion]);
 
+        Permission::firstOrCreate(['name' => 'gerencias.index'])->assignRole([$rolAdmin, $rolConfiguracion]);
+        Permission::firstOrCreate(['name' => 'gerencias.create'])->assignRole([$rolAdmin, $rolConfiguracion]);
+        Permission::firstOrCreate(['name' => 'gerencias.edit'])->assignRole([$rolAdmin, $rolConfiguracion]);
+        Permission::firstOrCreate(['name' => 'gerencias.destroy'])->assignRole([$rolAdmin, $rolConfiguracion]);
+
         Permission::firstOrCreate(['name' => 'reset-pass'])->assignRole([$rolAdmin]);
 
         Permission::firstOrCreate(['name' => 'validaciones'])->assignRole([$rolAdmin, $rolConfiguracion]);

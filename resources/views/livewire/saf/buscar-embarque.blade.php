@@ -140,15 +140,18 @@
 
                             <div>
                                 <label for="gerencia" class="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Gerencia</label>
-                                <input
+                                <select
                                     id="gerencia"
-                                    type="text"
                                     wire:model="gerencia"
-                                    maxlength="150"
                                     required
                                     @disabled($facturaActiva)
                                     class="block w-full rounded-md border-zinc-300 bg-white text-sm text-zinc-900 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
                                 >
+                                    <option value="">Selecciona una gerencia</option>
+                                    @foreach ($gerencias as $item)
+                                        <option value="{{ $item->nombre }}">{{ $item->nombre }}</option>
+                                    @endforeach
+                                </select>
                                 @error('gerencia') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                             </div>
 

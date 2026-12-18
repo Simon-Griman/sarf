@@ -133,6 +133,10 @@ Route::middleware('auth')->group(function () {
         return view('clientes');
     })->name('clientes')->middleware('permission:clientes.index', 'check.new.user');
 
+    Route::get('/gerencias', function () {
+        return view('gerencias');
+    })->name('gerencias')->middleware('permission:gerencias.index', 'check.new.user');
+
     Route::get('/validaciones', function () {
         return view('validaciones');
     })->name('validaciones')->middleware('permission:validaciones', 'check.new.user');

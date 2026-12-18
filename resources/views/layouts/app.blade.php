@@ -159,6 +159,12 @@
                 </a>
                 @endcan
 
+                @can('gerencias.index')
+                <a href="{{ route('gerencias') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('gerencias') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-building mr-3"></i> Gerencias
+                </a>
+                @endcan
+
                 @can('validaciones')
                 <a href="{{ route('validaciones') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('validaciones') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                     <i class="fas fa-check mr-3"></i> Validaciones

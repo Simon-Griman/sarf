@@ -5,6 +5,7 @@ use App\Livewire\Saf\BuscarFactura;
 use App\Models\Cargamento;
 use App\Models\Cliente;
 use App\Models\Factura;
+use App\Models\Gerencia;
 use App\Models\Inspector;
 use App\Models\Operacion;
 use App\Models\Role;
@@ -23,6 +24,8 @@ test('regenerating an annulled invoice preserves history and assigns the next nu
         'direccion' => 'Caracas',
         'telefono' => '04125551234',
     ]);
+    Gerencia::create(['nombre' => 'Gerencia de prueba']);
+    Gerencia::create(['nombre' => 'Gerencia actualizada']);
 
     $terminal = TerminalOrigen::create(['nombre' => 'Terminal Norte']);
     $ruta = Ruta::create([
@@ -45,6 +48,8 @@ test('regenerating an annulled invoice preserves history and assigns the next nu
         ->set('nro_embarque', (string) $cargamento->nro_embarque)
         ->call('buscar')
         ->assertSee('Cliente de prueba')
+        ->assertSee('Gerencia de prueba')
+        ->assertSee('Selecciona una gerencia')
         ->assertSee('Selecciona un cliente')
         ->set('fecha_inicio', '2026-12-01')
         ->set('gerencia', 'Gerencia de prueba')

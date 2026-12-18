@@ -4,6 +4,7 @@ namespace App\Livewire\Saf;
 
 use App\Models\Cargamento;
 use App\Models\Cliente;
+use App\Models\Gerencia;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -59,7 +60,7 @@ class BuscarEmbarque extends Component
         $datos = $this->validate([
             'nro_embarque' => ['required', 'integer', 'min:100000', 'max:9999999999999'],
             'fecha_inicio' => ['required', 'date'],
-            'gerencia' => ['required', 'string', 'max:150'],
+            'gerencia' => ['required', 'string', 'max:150', Rule::exists('gerencias', 'nombre')],
             'cliente' => ['required', 'string', 'max:150', Rule::exists('clientes', 'nombre')],
             'observaciones' => ['nullable', 'string', 'max:2000'],
         ], [
@@ -67,6 +68,7 @@ class BuscarEmbarque extends Component
             'fecha_inicio.date' => 'Ingresa una fecha válida.',
             'gerencia.required' => 'Ingresa la gerencia.',
             'gerencia.max' => 'La gerencia no puede superar los 150 caracteres.',
+            'gerencia.exists' => 'Selecciona una gerencia registrada.',
             'cliente.required' => 'Selecciona un cliente.',
             'cliente.max' => 'El cliente no puede superar los 150 caracteres.',
             'cliente.exists' => 'Selecciona un cliente registrado.',
@@ -106,6 +108,7 @@ class BuscarEmbarque extends Component
     public function render()
     {
         $clientes = Cliente::query()->orderBy('nombre')->get();
+        $gerencias = Gerencia::query()->orderBy('nombre')->get();
 
         $cargamento = $this->cargamentoId
             ? Cargamento::with([
@@ -119,6 +122,6 @@ class BuscarEmbarque extends Component
             ])->find($this->cargamentoId)
             : null;
 
-        return view('livewire.saf.buscar-embarque', compact('cargamento', 'clientes'));
+        return view('livewire.saf.buscar-embarque', compact('cargamento', 'clientes', 'gerencias'));
     }
 }

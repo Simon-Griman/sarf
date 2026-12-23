@@ -8,10 +8,15 @@ use App\Models\Factura;
 use App\Models\Gerencia;
 use App\Models\Inspector;
 use App\Models\Operacion;
+use App\Models\Precio;
+use App\Models\Producto;
 use App\Models\Role;
 use App\Models\Ruta;
+use App\Models\TerminalDestino;
 use App\Models\TerminalOrigen;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -92,7 +97,7 @@ test('regenerating an annulled invoice preserves history and assigns the next nu
 
     $response->assertOk()->assertHeader('content-type', 'application/pdf');
     $factura->refresh();
-    expect($factura->pdf_path)->toBe('facturas/FAC-000001.pdf');
+    expect($factura->pdf_path)->toBe('facturas/FAC-000001-v3.pdf');
     Storage::disk('local')->assertExists($factura->pdf_path);
     expect(str_starts_with(Storage::disk('local')->get($factura->pdf_path), '%PDF'))->toBeTrue();
 
@@ -208,4 +213,143 @@ test('invoice search shows the five latest invoices with view and download actio
         ->assertDontSee('>FAC-000001<', false)
         ->assertSee(route('facturas.pdf', 6), false)
         ->assertSee(route('facturas.pdf.descargar', 6), false);
+});
+
+test('invoice PDF uses the configured price for the cargamento barrel total', function () {
+    Storage::fake('local');
+    $this->actingAs(User::factory()->create(['new_user' => false]));
+
+    $cliente = Cliente::create([
+        'nombre' => 'Cliente de prueba',
+        'rif' => 'J-98765432-1',
+        'direccion' => 'Caracas',
+        'telefono' => '04125551234',
+    ]);
+    $terminal = TerminalOrigen::create(['nombre' => 'Terminal Norte']);
+    $ruta = Ruta::create([
+        'buque' => 'Buque de prueba',
+        'nro_ruta' => 12345,
+        'terminal_origen_id' => $terminal->id,
+    ]);
+    $destino = TerminalDestino::create(['nombre' => 'Terminal Sur']);
+    $ruta->terminalDestinos()->attach($destino->id);
+    $operacion = Operacion::create(['nombre' => 'Carga']);
+    $inspector = Inspector::create(['nombre' => 'Inspector de prueba']);
+    $cargamento = Cargamento::create([
+        'nro_embarque' => 123456789012,
+        'fecha_operacion' => '2026-12-10',
+        'ruta_id' => $ruta->id,
+        'operacion_id' => $operacion->id,
+        'inspector_id' => $inspector->id,
+    ]);
+    $producto = Producto::create(['nombre' => 'Residuo largo']);
+    $cargamento->parcelas()->create([
+        'producto_id' => $producto->id,
+        'volumen' => 200000,
+        'TOV' => 200000,
+        'GOV' => 200000,
+        'GSV' => 200000,
+        'NSV' => 200000,
+        'TCV' => 200000,
+        'sediment_water' => 0,
+        'free_water' => 0,
+        'temp' => 60,
+        'API' => 30,
+        'agua_sedimento' => 0,
+        'azufre' => 0,
+    ]);
+    $cargamento->parcelas()->create([
+        'producto_id' => $producto->id,
+        'volumen' => 163988,
+        'TOV' => 163988,
+        'GOV' => 163988,
+        'GSV' => 163988,
+        'NSV' => 163988,
+        'TCV' => 163988,
+        'sediment_water' => 0,
+        'free_water' => 0,
+        'temp' => 60,
+        'API' => 30,
+        'agua_sedimento' => 0,
+        'azufre' => 0,
+    ]);
+    Precio::create([
+        'valor_minimo' => 300000,
+        'valor_maximo' => 400000,
+        'precio' => 123.45,
+    ]);
+
+    $factura = Factura::create([
+        'cargamento_id' => $cargamento->id,
+        'fecha_inicio' => '2026-12-01',
+        'gerencia' => 'Gerencia de prueba',
+        'cliente' => $cliente->nombre,
+    ]);
+
+    Carbon::setTestNow('2026-12-18 12:00:00');
+    $datosPdf = null;
+    $pdf = \Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+    $pdf->shouldReceive('output')->once()->andReturn('%PDF-1.4 test');
+
+    Pdf::shouldReceive('loadView')
+        ->once()
+        ->with('pdfs.factura', \Mockery::on(function (array $datos) use (&$datosPdf) {
+            $datosPdf = $datos;
+
+            return $datos['totalBarriles'] === 363988
+                && (float) $datos['precio'] === 123.45
+                && $datos['fechaFinal'] === '2026-12-10';
+        }))
+        ->andReturn($pdf);
+
+    $pdfAnterior = 'facturas/'.$factura->numero_factura.'-v2.pdf';
+    Storage::disk('local')->put($pdfAnterior, '%PDF-1.4 versión anterior');
+    $factura->update(['pdf_path' => $pdfAnterior]);
+
+    $this->get(route('facturas.pdf', $factura))->assertOk();
+    Carbon::setTestNow();
+    expect($factura->fresh()->pdf_path)->toBe('facturas/'.$factura->numero_factura.'-v3.pdf');
+
+    $html = view('pdfs.factura', $datosPdf)->render();
+    expect($html)
+        ->toContain('DESCRIPCIÓN')
+        ->toContain('PRECIO UNITARIO')
+        ->toContain('Residuo largo')
+        ->toContain('200.000 barriles')
+        ->toContain('163.988 barriles')
+        ->toContain('Bs. 123,45')
+        ->toContain('Bs. 19,75')
+        ->toContain('Bs. 143,20')
+        ->toContain('CIENTO CUARENTA Y TRES CON 20/100')
+        ->toContain('TOTAL BASE IMPONIBLE:')
+        ->toContain('IVA 16% (Bs):')
+        ->toContain('TOTAL A PAGAR (Bs):')
+        ->toContain('FAVOR DEPOSITAR EN LA CTA. CTE. #0102-0762-21-0000011853')
+        ->toContain('BANCO DE VENEZUELA')
+        ->toContain('FECHA DE EMISIÓN: 18/12/2026')
+        ->toContain('FECHA INICIO: 01/12/2026')
+        ->toContain('FECHA FINAL:')
+        ->toContain('10/12/2026')
+        ->toContain('Gerencia de prueba')
+        ->not->toContain('Documento preliminar');
+
+    foreach ([
+        'Carga' => ['Terminal Norte', 'Terminal Sur'],
+        'Exportación' => ['Terminal Norte', 'Terminal Sur'],
+        'Descarga' => ['Terminal Sur', 'Terminal Norte'],
+        'Importación' => ['Terminal Sur', 'Terminal Norte'],
+    ] as $nombreOperacion => [$terminalVisible, $terminalOculto]) {
+        $operacion->update(['nombre' => $nombreOperacion]);
+        $datosPdf['factura']->setRelation('cargamento', Cargamento::with([
+            'ruta.terminalOrigen',
+            'ruta.terminalDestinos',
+            'operacion',
+            'parcelas.producto',
+        ])->findOrFail($cargamento->id));
+
+        $html = view('pdfs.factura', $datosPdf)->render();
+        expect($html)->toContain('TERMINAL:')
+            ->toContain($terminalVisible)
+            ->not->toContain($terminalOculto);
+    }
 });

@@ -165,6 +165,12 @@
                 </a>
                 @endcan
 
+                @can('precios.index')
+                <a href="{{ route('precios') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('precios') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
+                    <i class="fas fa-oil-well mr-3"></i> Barriles
+                </a>
+                @endcan
+
                 @can('validaciones')
                 <a href="{{ route('validaciones') }}" class="flex items-center p-2 rounded-lg dark:text-gray-400 {{ request()->routeIs('validaciones') ? 'bg-blue-500 text-white dark:text-white' : 'text-gray-600 hover:bg-blue-50 dark:hover:bg-zinc-700' }}">
                     <i class="fas fa-check mr-3"></i> Validaciones

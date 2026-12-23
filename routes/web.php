@@ -137,6 +137,10 @@ Route::middleware('auth')->group(function () {
         return view('gerencias');
     })->name('gerencias')->middleware('permission:gerencias.index', 'check.new.user');
 
+    Route::get('/precios', function () {
+        return view('precios');
+    })->name('precios')->middleware('permission:precios.index', 'check.new.user');
+
     Route::get('/validaciones', function () {
         return view('validaciones');
     })->name('validaciones')->middleware('permission:validaciones', 'check.new.user');

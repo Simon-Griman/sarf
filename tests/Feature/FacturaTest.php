@@ -46,12 +46,33 @@ test('regenerating an annulled invoice preserves history and assigns the next nu
         'operacion_id' => $operacion->id,
         'inspector_id' => $inspector->id,
     ]);
+    $producto = Producto::create(['nombre' => 'Producto de prueba']);
+    $cargamento->parcelas()->create([
+        'producto_id' => $producto->id,
+        'volumen' => 1000,
+        'TOV' => 1000,
+        'GOV' => 1000,
+        'GSV' => 1000,
+        'NSV' => 1000,
+        'TCV' => 1000,
+        'sediment_water' => 0,
+        'free_water' => 0,
+        'temp' => 60,
+        'API' => 30,
+        'agua_sedimento' => 0,
+        'azufre' => 0,
+    ]);
 
     $this->actingAs(User::factory()->create(['new_user' => false]));
 
     $invoiceCreation = Livewire::test(BuscarEmbarque::class)
         ->set('nro_embarque', (string) $cargamento->nro_embarque)
         ->call('buscar')
+        ->assertSee('Terminales de destino')
+        ->assertSee('Producto')
+        ->assertSee('Volumen')
+        ->assertDontSee('Determinación')
+        ->assertDontSee('TOV')
         ->assertSee('Cliente de prueba')
         ->assertSee('Gerencia de prueba')
         ->assertSee('Selecciona una gerencia')
@@ -97,7 +118,7 @@ test('regenerating an annulled invoice preserves history and assigns the next nu
 
     $response->assertOk()->assertHeader('content-type', 'application/pdf');
     $factura->refresh();
-    expect($factura->pdf_path)->toBe('facturas/FAC-000001-v3.pdf');
+    expect($factura->pdf_path)->toBe('facturas/FAC-000001-v4.pdf');
     Storage::disk('local')->assertExists($factura->pdf_path);
     expect(str_starts_with(Storage::disk('local')->get($factura->pdf_path), '%PDF'))->toBeTrue();
 
@@ -176,6 +197,62 @@ test('regenerating an annulled invoice preserves history and assigns the next nu
         ->call('buscar')
         ->assertSee('Anulada')
         ->assertSee('FAC-000001');
+});
+
+test('invoice generation requires at least one parcela', function () {
+    Storage::fake('local');
+
+    Cliente::create([
+        'nombre' => 'Cliente de prueba',
+        'rif' => 'J-98765432-1',
+        'direccion' => 'Caracas',
+        'telefono' => '04125551234',
+    ]);
+    Gerencia::create(['nombre' => 'Gerencia de prueba']);
+
+    $terminal = TerminalOrigen::create(['nombre' => 'Terminal Norte']);
+    $ruta = Ruta::create([
+        'buque' => 'Buque de prueba',
+        'nro_ruta' => 12345,
+        'terminal_origen_id' => $terminal->id,
+    ]);
+    $operacion = Operacion::create(['nombre' => 'Carga']);
+    $inspector = Inspector::create(['nombre' => 'Inspector de prueba']);
+    $cargamento = Cargamento::create([
+        'nro_embarque' => 123456789012,
+        'ruta_id' => $ruta->id,
+        'operacion_id' => $operacion->id,
+        'inspector_id' => $inspector->id,
+    ]);
+
+    $this->actingAs(User::factory()->create(['new_user' => false]));
+
+    Livewire::test(BuscarEmbarque::class)
+        ->set('nro_embarque', (string) $cargamento->nro_embarque)
+        ->call('buscar')
+        ->assertSee('Registra al menos una parcela en el embarque para generar la factura.')
+        ->assertDontSee('Generar Factura')
+        ->set('fecha_inicio', '2026-12-01')
+        ->set('gerencia', 'Gerencia de prueba')
+        ->set('cliente', 'Cliente de prueba')
+        ->call('generarFactura')
+        ->assertHasErrors(['factura' => 'Registra al menos una parcela en el embarque antes de generar la factura.'])
+        ->assertNotDispatched('factura-generada');
+
+    $this->assertDatabaseCount('facturas', 0);
+
+    $factura = Factura::create([
+        'cargamento_id' => $cargamento->id,
+        'fecha_inicio' => '2026-12-01',
+        'gerencia' => 'Gerencia de prueba',
+        'cliente' => 'Cliente de prueba',
+        'pdf_path' => 'facturas/FAC-000001-v3.pdf',
+    ]);
+    Storage::disk('local')->put($factura->pdf_path, '%PDF-1.4 cached');
+
+    $this->get(route('facturas.pdf', $factura))
+        ->assertStatus(422)
+        ->assertSee('No se puede generar una factura sin parcelas registradas.');
 });
 
 test('invoice search shows the five latest invoices with view and download actions', function () {
@@ -308,15 +385,21 @@ test('invoice PDF uses the configured price for the cargamento barrel total', fu
 
     $this->get(route('facturas.pdf', $factura))->assertOk();
     Carbon::setTestNow();
-    expect($factura->fresh()->pdf_path)->toBe('facturas/'.$factura->numero_factura.'-v3.pdf');
+    expect($factura->fresh()->pdf_path)->toBe('facturas/'.$factura->numero_factura.'-v4.pdf');
 
     $html = view('pdfs.factura', $datosPdf)->render();
+    $itemsTableEnd = strpos($html, '</table>', strpos($html, '<table class="items">'));
+    $summaryTableEnd = strpos($html, '</table>', strpos($html, '<table class="invoice-summary">'));
+    $qrPosition = strpos($html, '<div class="qr-container">');
+    expect($itemsTableEnd)->toBeInt()->toBeLessThan($summaryTableEnd);
+    expect($summaryTableEnd)->toBeInt()->toBeLessThan($qrPosition);
+
     expect($html)
         ->toContain('DESCRIPCIÓN')
         ->toContain('PRECIO UNITARIO')
-        ->toContain('Residuo largo')
-        ->toContain('200.000 barriles')
-        ->toContain('163.988 barriles')
+        ->toContain('RESIDUO LARGO')
+        ->toContain('VOL NETO EN BARRILES @60° F:200.000')
+        ->toContain('VOL NETO EN BARRILES @60° F:163.988')
         ->toContain('Bs. 123,45')
         ->toContain('Bs. 19,75')
         ->toContain('Bs. 143,20')
@@ -326,11 +409,10 @@ test('invoice PDF uses the configured price for the cargamento barrel total', fu
         ->toContain('TOTAL A PAGAR (Bs):')
         ->toContain('FAVOR DEPOSITAR EN LA CTA. CTE. #0102-0762-21-0000011853')
         ->toContain('BANCO DE VENEZUELA')
-        ->toContain('FECHA DE EMISIÓN: 18/12/2026')
-        ->toContain('FECHA INICIO: 01/12/2026')
-        ->toContain('FECHA FINAL:')
-        ->toContain('10/12/2026')
-        ->toContain('Gerencia de prueba')
+        ->toContain('FECHA: 18/12/2026')
+        ->toContain('DEL 01/12/2026 HASTA EL 10/12/2026')
+        ->toContain('GERENCIA DE PRUEBA')
+        ->toContain('data:image/png;base64,')
         ->not->toContain('Documento preliminar');
 
     foreach ([
@@ -348,8 +430,7 @@ test('invoice PDF uses the configured price for the cargamento barrel total', fu
         ])->findOrFail($cargamento->id));
 
         $html = view('pdfs.factura', $datosPdf)->render();
-        expect($html)->toContain('TERMINAL:')
-            ->toContain($terminalVisible)
-            ->not->toContain($terminalOculto);
+        expect($html)->toContain(strtoupper($terminalVisible))
+            ->not->toContain(strtoupper($terminalOculto));
     }
 });

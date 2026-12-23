@@ -102,6 +102,16 @@
             color: #991b1b;
         }
 
+        .qr-container {
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .qr-container img {
+            height: 100px;
+            width: 100px;
+        }
+
         .espacio {
             display: block;
             height: 200px;
@@ -224,5 +234,9 @@
             <td>TOTAL A PAGAR (Bs): {{ $totalPagar !== null ? 'Bs. '.number_format($totalPagar, 2, ',', '.') : '—' }}</td>
         </tr>
     </table>
+
+    <div class="qr-container">
+        <img src="data:image/png;base64,{{ $qrcode }}" alt="Código QR para ver la factura">
+    </div>
 </body>
 </html>

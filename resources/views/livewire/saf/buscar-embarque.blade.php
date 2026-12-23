@@ -83,6 +83,33 @@
                                     {{ $cargamento->ruta?->terminalDestinos->pluck('nombre')->join(', ') ?: '—' }}
                                 </dd>
                             </div>
+                            <div class="sm:col-span-2 lg:col-span-3 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+                                <dt class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Parcelas ({{ $cargamento->parcelas->count() }})</dt>
+                                <dd class="mt-2">
+                                    @if ($cargamento->parcelas->isEmpty())
+                                        <p class="text-sm font-normal text-zinc-500 dark:text-zinc-400">Este embarque no tiene parcelas registradas.</p>
+                                    @else
+                                        <div class="overflow-x-auto">
+                                            <table class="min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700">
+                                                <thead>
+                                                    <tr class="text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                                                        <th class="px-3 py-2">Producto</th>
+                                                        <th class="px-3 py-2">Volumen</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-zinc-100 text-zinc-700 dark:divide-zinc-700 dark:text-zinc-300">
+                                                    @foreach ($cargamento->parcelas as $parcela)
+                                                        <tr>
+                                                            <td class="whitespace-nowrap px-3 py-2 font-medium">{{ $parcela->producto?->nombre ?? '—' }}</td>
+                                                            <td class="whitespace-nowrap px-3 py-2">{{ $parcela->volumen ?? '—' }}</td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    @endif
+                                </dd>
+                            </div>
                         </dl>
                     </div>
 
@@ -93,7 +120,11 @@
                         @endphp
                         <div class="mb-4">
                             <h3 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Datos de la factura</h3>
-                            @if ($facturaActiva)
+                            @if ($cargamento->parcelas->isEmpty())
+                                <p class="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                                    Registra al menos una parcela en el embarque para generar la factura.
+                                </p>
+                            @elseif ($facturaActiva)
                                 <p class="mt-2 flex items-start gap-2 rounded-md border border-amber-400 bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-950 dark:border-amber-400 dark:bg-amber-950 dark:text-amber-100">
                                     <i class="fas fa-triangle-exclamation mt-0.5" aria-hidden="true"></i>
                                     <span>La factura está activa. Un administrador debe anularla antes de emitir otra.</span>
@@ -185,7 +216,7 @@
                                 @error('observaciones') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                             </div>
 
-                            @if ($factura)
+                            @if ($factura && $cargamento->parcelas->isNotEmpty())
                                 <a
                                     href="{{ route('facturas.pdf', $factura) }}"
                                     target="_blank"
@@ -197,7 +228,7 @@
                                 </a>
                             @endif
 
-                            @unless ($facturaActiva)
+                            @if (! $facturaActiva && $cargamento->parcelas->isNotEmpty())
                                 <button
                                     type="submit"
                                     wire:loading.attr="disabled"
@@ -207,7 +238,7 @@
                                     <span wire:loading.remove wire:target="generarFactura"><i class="fas fa-file-invoice mr-2"></i>Generar Factura</span>
                                     <span wire:loading wire:target="generarFactura">Generando PDF...</span>
                                 </button>
-                            @endunless
+                            @endif
                         </form>
                     </aside>
                 </div>
@@ -244,47 +275,6 @@
                     </div>
                 @endif
 
-                <div class="border-t border-zinc-200 pt-6 dark:border-zinc-700">
-                    <h3 class="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">Parcelas ({{ $cargamento->parcelas->count() }})</h3>
-                    @if ($cargamento->parcelas->isEmpty())
-                        <p class="text-sm text-zinc-500 dark:text-zinc-400">Este embarque no tiene parcelas registradas.</p>
-                    @else
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700">
-                                <thead>
-                                    <tr class="text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                                        <th class="px-3 py-3">Producto</th>
-                                        <th class="px-3 py-3">Volumen</th>
-                                        <th class="px-3 py-3">Determinación</th>
-                                        <th class="px-3 py-3">TOV</th>
-                                        <th class="px-3 py-3">GOV</th>
-                                        <th class="px-3 py-3">GSV</th>
-                                        <th class="px-3 py-3">NSV</th>
-                                        <th class="px-3 py-3">TCV</th>
-                                        <th class="px-3 py-3">Temp.</th>
-                                        <th class="px-3 py-3">API</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-zinc-100 text-zinc-700 dark:divide-zinc-700 dark:text-zinc-300">
-                                    @foreach ($cargamento->parcelas as $parcela)
-                                        <tr>
-                                            <td class="whitespace-nowrap px-3 py-3 font-medium">{{ $parcela->producto?->nombre ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->volumen ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->cantidad_determinada ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->TOV ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->GOV ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->GSV ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->NSV ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->TCV ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->temp ?? '—' }}</td>
-                                            <td class="whitespace-nowrap px-3 py-3">{{ $parcela->API ?? '—' }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-                </div>
             </div>
         </section>
     @endif

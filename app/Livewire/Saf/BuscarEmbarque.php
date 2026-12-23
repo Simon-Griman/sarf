@@ -80,6 +80,13 @@ class BuscarEmbarque extends Component
                 ->where('nro_embarque', $datos['nro_embarque'])
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if (! $cargamento->parcelas()->exists()) {
+                $this->addError('factura', 'Registra al menos una parcela en el embarque antes de generar la factura.');
+
+                return null;
+            }
+
             $ultimaFactura = $cargamento->facturas()->latest('id')->lockForUpdate()->first();
 
             if ($ultimaFactura && ! $ultimaFactura->anulada) {

@@ -10,6 +10,7 @@ use App\Support\NumeroALetras;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class PdfFacturaController extends Controller
 {
@@ -25,16 +26,25 @@ class PdfFacturaController extends Controller
 
     private function respuestaPdf(Factura $factura, bool $descargar = false)
     {
-        $rutaPdf = 'facturas/'.$factura->numero_factura.'-v3.pdf';
+        $cargamento = Cargamento::withTrashed()
+            ->with(['ruta.terminalOrigen', 'ruta.terminalDestinos', 'operacion', 'parcelas.producto'])
+            ->findOrFail($factura->cargamento_id);
+        $factura->setRelation('cargamento', $cargamento);
+
+        abort_if(
+            $cargamento->parcelas->isEmpty(),
+            422,
+            'No se puede generar una factura sin parcelas registradas.',
+        );
+
+        $rutaPdf = 'facturas/'.$factura->numero_factura.'-v4.pdf';
 
         if ($factura->pdf_path === $rutaPdf && Storage::disk('local')->exists($rutaPdf)) {
             return $this->servirPdf($factura, $descargar);
         }
 
-        $cargamento = Cargamento::withTrashed()
-            ->with(['ruta.terminalOrigen', 'ruta.terminalDestinos', 'operacion', 'parcelas.producto'])
-            ->findOrFail($factura->cargamento_id);
-        $factura->setRelation('cargamento', $cargamento);
+        $qrInfo = route('facturas.pdf', $factura);
+        $qrcode = base64_encode(QrCode::format('png')->color(100, 100, 100)->size(100)->margin(1)->generate($qrInfo));
 
         $totalBarriles = (int) $cargamento->parcelas->sum('volumen');
         $precio = $totalBarriles > 0
@@ -62,6 +72,7 @@ class PdfFacturaController extends Controller
             'iva',
             'totalPagar',
             'montoEnLetras',
+            'qrcode',
         ))->output();
 
         if (! Storage::disk('local')->put($rutaPdf, $contenidoPdf)) {
